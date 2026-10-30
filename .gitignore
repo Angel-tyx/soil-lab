@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.*
+*.tar
+*.tar.gz
+.openai/local/

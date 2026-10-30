@@ -1,0 +1,11 @@
+{
+  "name": "geo-soil-lab",
+  "version": "0.2.0",
+  "private": true,
+  "description": "教学型水土流失虚拟实验室",
+  "scripts": {
+    "start": "node serve.cjs",
+    "test": "node --test tests/model.test.cjs tests/integration.test.cjs",
+    "check": "node --check dist/model.js && node --check dist/tutor.js && node --check dist/app.js"
+  }
+}

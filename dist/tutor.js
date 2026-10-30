@@ -1,0 +1,128 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SoilTutor = factory();
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const BASE = { soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30 };
+  const SOIL_NAMES = { sand: '砂土', loam: '壤土', clay: '黏土' };
+  const LABELS = { soil: '土壤预设', slope: '坡度', rain: '雨强', duration: '降雨历时', cover: '植被覆盖率' };
+  const KEYS = Object.keys(BASE);
+  const TASKS = [
+    { id: 'cover', title: '植被覆盖对比',
+      question: '相同降雨和坡面条件下，植被覆盖率改变后，径流与泥沙输出怎样变化？',
+      description: '比较 0%、40%、80% 三种覆盖率，观察曲线和坡底输出。', variable: '植被覆盖率',
+      controls: ['壤土预设', '坡度 15°', '雨强 60 mm/h', '降雨历时 30 min', '坡面水平投影面积 20 m × 5 m'],
+      levels: [0, 40, 80], runs: [0, 40, 80].map(cover => ({ ...BASE, cover })) },
+    { id: 'slope', title: '坡度对比',
+      question: '保持土壤、降雨和覆盖条件一致，坡度变化会怎样影响坡底径流与泥沙输出？',
+      description: '比较 5°、15°、25° 三种坡度，区分输出速度与累计总量。', variable: '坡度',
+      controls: ['壤土预设', '雨强 60 mm/h', '降雨历时 30 min', '植被覆盖率 30%', '坡面水平投影面积 20 m × 5 m'],
+      levels: [5, 15, 25], runs: [5, 15, 25].map(slope => ({ ...BASE, slope })) },
+    { id: 'soil-rain', title: '土壤类型 × 降雨强度',
+      question: '不同雨强下，三类土壤预设之间的径流和泥沙输出差异是否发生变化？',
+      description: '三类土壤与三个雨强组成 9 组实验；先在相同雨强内比较土壤，再跨雨强观察。', variable: '土壤预设与雨强',
+      controls: ['坡度 15°', '降雨历时 30 min', '植被覆盖率 30%', '坡面水平投影面积 20 m × 5 m'],
+      levels: { soil: ['sand', 'loam', 'clay'], rain: [30, 60, 90] },
+      runs: [30, 60, 90].flatMap(rain => ['sand', 'loam', 'clay'].map(soil => ({ ...BASE, soil, rain }))) }
+  ];
+  function plan(question) {
+    const text = typeof question === 'string' ? question.trim() : '';
+    const focus = text.replace(/(?:在)?(?:相同|固定|保持)[^，,。；;]*(?:条件下|条件一致|不变)[，,。；;]?\s*/g, '')
+      .replace(/^(?:相同|固定|保持)[^，,。；;]*[，,。；;]\s*/, '');
+    const coverage = /植被|覆盖|草地|cover/i.test(focus);
+    const slope = /坡度|陡坡|坡面陡|斜坡|倾斜|slope/i.test(focus);
+    const soilRain = /土壤|砂土|沙土|壤土|黏土|粘土|颗粒|雨|soil|rain/i.test(focus);
+    if ([coverage, slope, soilRain].filter(Boolean).length !== 1) {
+      return { matched: false, title: '请选择一个实验方向', runs: [], controls: [],
+        message: text ? '规则指导暂不能准确识别这个问题。目前支持“植被覆盖对比”“坡度对比”和“土壤类型 × 雨强”三类任务；请先选择一个方向，或直接使用实验任务卡。'
+          : '请描述你想比较的条件，例如“比较不同植被覆盖率的影响”。当前使用关键词规则匹配，尚未连接大语言模型。' };
+    }
+    const task = TASKS.find(item => item.id === (coverage ? 'cover' : slope ? 'slope' : 'soil-rain'));
+    return { matched: true, taskId: task.id, title: task.title,
+      message: task.description + ' 这是预设规则生成的方案，请先核对研究问题和固定条件。',
+      runs: task.runs.map(params => ({ ...params })), controls: task.controls.slice() };
+  }
+  function format(value) {
+    if (!Number.isFinite(value)) return '缺失';
+    return value.toLocaleString('zh-CN', { maximumFractionDigits: value !== 0 && Math.abs(value) < 0.1 ? 4 : 2 });
+  }
+  function setting(key, value) {
+    if (key === 'soil') return SOIL_NAMES[value] || String(value);
+    return format(value) + ({ slope: '°', rain: ' mm/h', duration: ' min', cover: '%' }[key] || '');
+  }
+  function change(label, first, last, unit) {
+    if (Math.abs(last - first) < 1e-9) return label + '保持一致（' + format(first) + ' ' + unit + '）。';
+    const sentence = label + '由 ' + format(first) + ' 变为 ' + format(last) + ' ' + unit;
+    if (Math.abs(first) < 1e-12) return sentence + '；基准值为 0，不计算相对变化率。';
+    return sentence + '，相对基准' + (last > first ? '增加' : '减少') + ' ' + format(Math.abs(last - first) / first * 100) + '%。';
+  }
+  function validRun(run) {
+    if (!run || !run.params || !run.totals || !SOIL_NAMES[run.params.soil]) return false;
+    if (!KEYS.filter(key => key !== 'soil').every(key => Number.isFinite(run.params[key]))) return false;
+    return ['runoff', 'sediment'].every(key => Number.isFinite(run.totals[key]) && run.totals[key] >= 0);
+  }
+  function analyze(input) {
+    const all = Array.isArray(input) ? input : [];
+    const runs = all.filter(validRun);
+    const output = { summary: '', observations: [], questions: [], warnings: [] };
+    if (runs.length !== all.length) output.warnings.push('部分记录缺少有效的参数、径流或泥沙结果，已从分析中排除；请重新运行对应实验。');
+    if (!runs.length) {
+      output.summary = '还没有可分析的实验记录。';
+      output.questions.push('先运行一组基准实验，再只改变一个条件进行对照。');
+      return output;
+    }
+    const signature = run => JSON.stringify(KEYS.map(key => run.params[key]));
+    const unique = Array.from(new Map(runs.map(run => [signature(run), run])).values());
+    if (unique.length < runs.length) output.warnings.push('存在完全相同条件的重复记录。相同设置的确定性模拟不是独立实测重复，不能据此计算统计显著性。');
+    const values = Object.fromEntries(KEYS.map(key => [key, [...new Set(unique.map(run => run.params[key]))]]));
+    const changed = KEYS.filter(key => values[key].length > 1);
+    const minimum = key => Math.min(...unique.map(run => run.totals[key]));
+    const maximum = key => Math.max(...unique.map(run => run.totals[key]));
+    if (unique.length === 1) {
+      const run = unique[0];
+      output.summary = '已有 1 组不同条件的实验，尚不能作组间比较。';
+      output.observations.push('坡底累计径流为 ' + format(run.totals.runoff) + ' mm，累计输出泥沙为 ' + format(run.totals.sediment) + ' g/m²。');
+      output.questions.push('如果只改变覆盖率，你预测哪条曲线会变化？运行对照组后再核对。');
+    } else {
+      output.observations.push('已比较 ' + unique.length + ' 组不同条件：坡底累计径流范围 ' + format(minimum('runoff')) + '—' + format(maximum('runoff')) + ' mm；输出泥沙范围 ' + format(minimum('sediment')) + '—' + format(maximum('sediment')) + ' g/m²。');
+      const factorial = changed.length === 2 && changed.includes('soil') && changed.includes('rain') &&
+        unique.length === values.soil.length * values.rain.length &&
+        values.soil.every(soil => values.rain.every(rain => unique.some(run => run.params.soil === soil && run.params.rain === rain)));
+      if (factorial) {
+        output.summary = '这是一组完整的土壤预设 × 雨强组合实验，可以在各雨强内部比较土壤，再比较差异是否随雨强变化。';
+        values.rain.slice().sort((a, b) => a - b).forEach(rain => {
+          const rows = unique.filter(run => run.params.rain === rain).sort((a, b) => ['sand', 'loam', 'clay'].indexOf(a.params.soil) - ['sand', 'loam', 'clay'].indexOf(b.params.soil));
+          output.observations.push('雨强 ' + format(rain) + ' mm/h：' + rows.map(run => SOIL_NAMES[run.params.soil] + '径流 ' + format(run.totals.runoff) + ' mm、泥沙 ' + format(run.totals.sediment) + ' g/m²').join('；') + '。');
+        });
+        output.questions.push('同一雨强下，哪种预设输出泥沙最多？换一个雨强后，差异的大小或顺序是否改变？');
+        output.questions.push('哪些差异可能同时涉及入渗、剥离和沉降？请结合模型说明，提出下一步验证办法。');
+      } else if (changed.length === 1) {
+        const variable = changed[0];
+        const ordered = unique.slice().sort((a, b) => variable === 'soil'
+          ? ['sand', 'loam', 'clay'].indexOf(a.params.soil) - ['sand', 'loam', 'clay'].indexOf(b.params.soil)
+          : a.params[variable] - b.params[variable]);
+        const first = ordered[0], last = ordered[ordered.length - 1];
+        output.summary = '记录中只有' + LABELS[variable] + '发生变化，可以在当前模型、固定条件与参数范围内进行对照。';
+        output.observations.push('以' + LABELS[variable] + ' ' + setting(variable, first.params[variable]) + '为基准，与 ' + setting(variable, last.params[variable]) + '比较：' + change('累计径流', first.totals.runoff, last.totals.runoff, 'mm'));
+        output.observations.push(change('累计输出泥沙', first.totals.sediment, last.totals.sediment, 'g/m²'));
+        if (ordered.length > 2) output.questions.push('以上变化率比较了两端条件；中间水平是否也呈现相同趋势？请查看完整曲线和表格。');
+        output.questions.push(variable === 'slope'
+          ? '径流更快到达坡底，是否一定意味着累计径流更多？请同时比较流率曲线和累计量。'
+          : variable === 'cover' ? '径流与泥沙输出的变化比例是否相同？这提示了哪些需要进一步检验的过程？'
+          : '如果换一组固定条件，这个差异还会出现吗？请设计下一轮对照。');
+      } else {
+        output.summary = '这些记录同时改变了多个条件，暂不能作为单因素实验直接归因。';
+        output.warnings.push('同时变化的条件：' + changed.map(key => LABELS[key]).join('、') + '。当前记录也未构成完整的土壤 × 雨强组合；建议固定其余条件后重做对照。');
+        output.questions.push('你最想检验哪一个因素？先保留基准组，再只改变该因素。');
+      }
+    }
+    if (values.soil.length > 1) output.warnings.push('土壤预设同时包含入渗与抗侵蚀等性质；比较结果不能全部归因于颗粒大小。');
+    if (values.rain.length > 1 && values.duration.length === 1) {
+      output.warnings.push('历时固定为 ' + format(values.duration[0]) + ' min，雨强变化时总雨量也变化（' + values.rain.slice().sort((a, b) => a - b).map(rain => format(rain * values.duration[0] / 60) + ' mm').join('、') + '）；不能把差异解释为“相同总雨量下的雨强效应”。');
+    }
+    output.warnings.push('以上解释来自预设规则和本次计算数据，未调用大语言模型。数值采用未校准教学模型，不代表真实地区的预测结果。');
+    return output;
+  }
+  return { VERSION: '0.2.0-rules', MODE: 'rules', TASKS, plan, analyze };
+}));
+
