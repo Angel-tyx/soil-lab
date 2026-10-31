@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="设置降雨、坡度与植被覆盖，开展水土流失对照实验，观察过程并用数据解释变化。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%232e6049'/%3E%3Cpath d='M7 29 19 11 33 29Z' fill='%23dce6c8'/%3E%3C/svg%3E"><title>智构地理实验 · 水土流失虚拟实验室</title><style>:root{--bg:#f5f5ee;--paper:#fffefa;--ink:#253e34;--muted:#778278;--line:#e4e8dd;--green:#2e6049;--light:#eaf0df;--blue:#588da1;--orange:#c47e49;--font:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 var(--font);-webkit-font-smoothing:antialiased}button,input,textarea,select{font:inherit}button,a,input,select,textarea{outline-color:var(--green);outline-offset:4px}button{cursor:pointer;color:inherit;touch-action:manipulation}button:disabled{cursor:default;opacity:.45}a{color:var(--green);text-underline-offset:4px}button:focus-visible,a:focus-visible{outline:3px solid #91a780}.site-header{height:88px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(28px,calc((100vw - 1540px)/2));background:#fffefa;gap:24px}.brand{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--green);font-size:19px;font-weight:700;letter-spacing:1px}.brand svg{width:42px;height:42px}.brand small{display:block;font:9px/1.6 var(--font);letter-spacing:2px;color:var(--muted);margin-top:3px}.site-header nav{display:flex;gap:9px;align-items:center}.nav-button{border:0;background:transparent;padding:11px 20px;border-radius:24px;font-size:14px;color:var(--muted)}.nav-button.active{background:var(--green);color:white}.nav-button:not(.active):hover{background:var(--light)}#record-count{font-size:10px;display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;background:#e5ebdc;color:var(--green);border-radius:50%;margin-left:3px}.version{font-size:11px;color:var(--muted);white-space:nowrap}.version i{display:inline-block;width:6px;height:6px;background:#739965;border-radius:50%;margin-right:6px}main{max-width:1540px;margin:auto;padding:0 28px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:38px 0 28px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#6e825e;margin:0 0 10px}.intro h1{font-size:30px;line-height:1.4;letter-spacing:1px;margin:0 0 9px;font-weight:650}.intro p:not(.eyebrow){color:var(--muted);font-size:12px;margin:0}.text-button{border:0;background:transparent;padding:3px 0;color:var(--green);font-size:11px;text-decoration:none;white-space:normal}.text-button:hover{text-decoration:underline}.intro>.text-button{padding-bottom:7px}.page{display:none}.page.active{display:block}.workspace{display:grid;grid-template-columns:260px minmax(420px,1fr) 266px;gap:20px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}.panel-heading{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 16px;gap:8px}.panel h2,.section-heading h2{font-size:14px;font-weight:650;margin:0}.step{font-size:10px;font-weight:500;color:#789069;margin-right:9px}.controls{padding-bottom:20px}.controls .panel-heading{padding-bottom:22px}.controls form{padding:0 20px}.controls fieldset{padding:0;margin:0 0 23px;border:0}.controls legend{font-size:12px;font-weight:600;width:100%;margin-bottom:12px}.help{float:right;color:var(--muted);font-size:9px;font-weight:400;border-bottom:1px dashed #aeb6a8}.soil-options{display:flex;gap:6px}.soil-options label{flex:1;position:relative}.soil-options input{position:absolute;opacity:0;width:100%;height:100%;margin:0}.soil-options label>span{display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:11px;cursor:pointer}.soil-options input:checked+span{border-color:#728f64;background:#f1f5e9;box-shadow:inset 0 0 0 1px #728f64}.soil-options input:focus-visible+span{outline:3px solid #91a780}.soil-dot{display:block;width:22px;height:22px;border-radius:50%;border:3px solid #fff9}.soil-dot.sand{background:#dbbd83}.soil-dot.loam{background:#a77f54}.soil-dot.clay{background:#b97857}.field-note{font-size:10px;color:var(--muted);line-height:1.6;margin:10px 0 0}.range-field{margin-bottom:21px}.range-field>label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;margin-bottom:11px}output{font-size:17px;font-weight:600;color:var(--green);font-variant-numeric:tabular-nums}output small{font-size:10px;font-weight:400;color:var(--muted)}input[type=range]{width:100%;margin:0;accent-color:var(--green);cursor:pointer;height:14px}.range-ends{display:flex;justify-content:space-between;font-size:9px;color:#788472;margin-top:4px}.rain-total{background:var(--light);padding:10px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:10px}.rain-total strong{font-size:16px;font-weight:600}.rain-total small{font-size:10px;font-weight:400}.fixed-conditions{margin:14px 0;color:var(--muted);font-size:10px}.fixed-conditions summary{cursor:pointer}.fixed-conditions p{margin:8px 0}.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:1px solid transparent;border-radius:9px;padding:11px 17px;font-size:12px;font-weight:500;transition:background .2s,transform .2s}.button:hover{transform:translateY(-1px)}.button.primary{background:var(--green);color:white}.button.primary:hover{background:#234d39}.button.secondary{background:#f3f5ea;border-color:#dbe4d0;color:var(--green)}.button.secondary:hover{background:#e5edd9}.run-button{width:100%;height:44px;margin-top:4px}.micro-note{font-size:9px;color:#7c8874;line-height:1.65;margin:10px 0 0}.controls .micro-note{text-align:center}.main-column{min-width:0}.status-tag{color:#6b7c5b;font-size:9px;letter-spacing:.5px;border:1px solid #dce5d0;padding:3px 8px;border-radius:20px;background:#f4f7ef}.status-tag.running{color:#4f7a8e;background:#eaf2f4;border-color:#cfe1e6}.scene-wrap{height:300px;position:relative;background:#eff4e8;margin:0 12px;border-radius:10px;overflow:hidden}#landscape{width:100%;height:100%;display:block}.scene-label{position:absolute;font-size:9px;color:#647b5c;pointer-events:none}.top-left{top:17px;left:16px}.bottom-left{bottom:13px;left:16px}.bottom-left span{color:#7c8a6e}.bottom-right{bottom:13px;right:16px}.tiny-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:middle}.tiny-dot.blue{background:var(--blue)}.tiny-dot.orange{background:var(--orange)}.playback{display:flex;align-items:center;gap:10px;padding:15px 18px;color:var(--muted);font-size:9px}.playback>span{white-space:nowrap}.playback input{flex:1;min-width:40px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:50%;width:29px;height:29px;flex:0 0 29px;padding:0;font-size:11px;color:var(--green)}.playback select{border:none;background:transparent;color:var(--muted);font-size:9px;width:72px}.metric-grid{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:12px;margin:16px 0}.metric{border-radius:12px;background:#eaf0e2;border:1px solid #dfe7d7;padding:14px 16px;min-width:0}.metric.sediment{background:#f4ece1;border-color:#ebe0d1}.metric>span{font-size:10px;display:block;color:#65755e}.metric.sediment>span{color:#8b6f51}.metric strong{display:block;font-size:27px;line-height:1.5;font-weight:550;font-variant-numeric:tabular-nums;color:#32513d}.metric.sediment strong{color:#a06c3c}.metric small{font-size:8px;color:#6d7e62}.metric.sediment small{color:#8a7259}.charts-panel .panel-heading{padding-bottom:9px}.muted{color:var(--muted);font-size:11px}.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 20px 13px}.chart-grid>div{min-width:0}.chart-grid p{font-size:10px;margin:0;color:#72816f}.chart-grid small{float:right;color:#7e8c71;font-size:8px}.chart-grid canvas{height:142px;width:100%;display:block}.model-note{font-size:9px;line-height:1.8;color:#798470;margin:12px 4px}.model-note .text-button{font-size:9px;margin-left:8px}.tutor-panel{padding:20px}.tutor-title{display:flex;align-items:center;gap:10px}.spark{background:#edf2e1;border-radius:12px;width:35px;height:35px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#72955d}.tutor-title h2{font-size:14px;line-height:1.4}.mode-badge{font-size:8px;color:#728060}.tutor-intro{font-size:11px;line-height:1.85;color:#6d7c63;margin:17px 0}textarea{width:100%;resize:vertical;min-height:75px;border:1px solid #dfe5d7;background:#fbfcf6;border-radius:9px;padding:11px;font-size:11px;line-height:1.7;color:var(--ink)}textarea::placeholder{color:#8a987d}#question-form .button{width:100%;margin-top:8px;justify-content:space-between;font-size:11px}.tutor-separator{border-top:1px solid var(--line);margin:23px 0 18px}.tutor-panel .eyebrow{font-size:9px;letter-spacing:1px}.tutor-insight{font-size:11px;line-height:1.9;color:#66795d}.tutor-insight p{margin:10px 0}.tutor-insight ul{padding-left:16px}.plan-response{font-size:11px;margin-top:12px;line-height:1.8}.plan-response:empty{display:none}.plan-response .button{width:100%;font-size:11px;margin-top:9px}.prompt-card{background:#e6eddb;padding:20px 22px;border-radius:14px;margin-top:18px;background-image:radial-gradient(ellipse at 130% 120%,#b8cba4 0,transparent 65%)}.prompt-card .eyebrow{font-size:9px}.prompt-card h3{font-size:18px;line-height:1.65;font-weight:500;margin:10px 0 8px;color:#536c45}.prompt-card p{font-size:10px;color:#71855e;margin:0}.task-section{padding:32px 0 14px}.section-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:17px;gap:15px}.section-heading .eyebrow{margin-bottom:5px}.section-heading h2{font-size:18px}.section-heading>p{color:var(--muted);font-size:11px;margin:0}.task-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.task-card{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--paper);border-radius:13px;padding:20px 22px;position:relative}.task-number{font-size:9px;letter-spacing:1.5px;color:#7e926d}.task-card h3{font-size:15px;margin:10px 0 7px;font-weight:600}.task-card p{font-size:11px;color:var(--muted);margin:0 0 15px}.task-card .button{align-self:flex-start;font-size:10px;padding:7px 10px;margin-top:auto}.task-count{position:absolute;right:20px;top:20px;font-size:10px;color:#80906f}.compare-toolbar{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px;gap:12px}.compare-toolbar p{font-size:11px;color:var(--muted);margin:0}.compare-toolbar>div{display:flex;gap:20px}.file-button{cursor:pointer}.table-scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th{text-align:left;background:#f0f3e8;color:#657d55;font-weight:500;font-size:10px;padding:14px 13px}td{padding:15px 13px;border-top:1px solid var(--line);color:#5f725a}td:first-child,th:first-child{padding-left:20px}td input{accent-color:var(--green)}td strong{color:var(--ink);font-weight:500}td small{display:block;font-size:9px;color:var(--muted)}tr.selected{background:#f8faf1}.table-button{font-size:10px;background:transparent;border:0;color:var(--green);padding:3px}.table-button.delete{color:#a28e7b;margin-left:8px}.empty-state{text-align:center;padding:60px 20px}.empty-state>span{font-size:34px;color:#a6b997}.empty-state h3{font-weight:500;font-size:18px}.empty-state p{color:var(--muted);font-size:12px}.comparison-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin:22px 0}.panel-heading select{border:1px solid var(--line);border-radius:7px;background:#fafbf5;color:var(--green);padding:6px;font-size:11px}#comparison-chart{display:block;height:260px;width:100%}.chart-key{display:flex;flex-wrap:wrap;gap:10px 18px;padding:0 22px 20px;font-size:10px;color:var(--muted)}.chart-key span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--key-color);margin-right:5px}.analysis-panel{padding-bottom:20px}#comparison-insight{padding:0 22px;font-size:12px;line-height:1.9}#comparison-insight ul{padding-left:18px;color:#6b7a62}.warning{background:#f8f0e1;color:#977547;padding:10px 13px;border-radius:8px;font-size:11px}.export-panel{display:flex;justify-content:space-between;align-items:center;padding:22px 25px;gap:20px}.export-panel h3{font-size:14px;margin:0 0 5px}.export-panel p{font-size:11px;margin:0;color:var(--muted)}.guide-layout{display:grid;grid-template-columns:195px 1fr;gap:30px;max-width:1100px}.guide-nav{position:sticky;top:25px;align-self:start;display:flex;flex-direction:column;gap:20px;padding:20px 0}.guide-nav a{font-size:12px;color:#6d835e;text-decoration:none}.guide-content{display:grid;gap:20px}.guide-article{padding:30px 35px;scroll-margin-top:30px}.guide-article h2{font-size:22px;line-height:1.6;margin-bottom:18px}.guide-article>p{color:#6e7d65;font-size:13px;line-height:1.95}.guide-steps{padding-left:23px;margin-bottom:0}.guide-steps li{padding:7px 0 12px 9px;color:#96a58a}.guide-steps b{display:block;color:#3e5c34;font-size:13px}.guide-steps span{font-size:12px;color:var(--muted)}.notice{background:#f6eedf;padding:18px 20px;border-radius:9px;margin:20px 0;font-size:12px;color:#967447}.notice p{margin-bottom:0}.guide-article dt{font-weight:600;font-size:13px;margin-top:18px}.guide-article dd{margin:7px 0 0;font-size:12px;color:#6e7c62;line-height:1.8}.equation{background:#edf2e4;padding:20px;border-radius:9px;font-size:12px;line-height:2.2;margin:25px 0}.source-links{display:flex;flex-direction:column;gap:12px;margin-top:23px}.source-links a{font-size:11px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}footer{max-width:1484px;margin:40px auto 0;padding:23px 0 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:#7d8c6f;font-size:10px}#toast{position:fixed;bottom:28px;left:50%;transform:translate(-50%,20px);background:#2d4a38;color:white;padding:12px 23px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;z-index:20;box-shadow:0 8px 28px #24462a25}#toast.visible{transform:translate(-50%,0);opacity:1}dialog{border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:25px;width:min(650px,92vw);max-height:85vh;color:var(--ink)}dialog::backdrop{background:#17332466;backdrop-filter:blur(3px)}.dialog-heading{display:flex;justify-content:space-between;align-items:center}.dialog-heading h2{font-size:18px;margin:0}.dialog-heading .icon-button{font-size:20px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}#record-detail{font-size:12px;line-height:1.9;color:#728369}#record-detail table{margin:18px 0}#record-detail td{padding:9px 12px}#record-detail .balance{font-size:11px;background:#eef3e6;padding:12px;border-radius:7px}#record-detail p{margin:14px 0}
+@media(min-width:1650px){.scene-wrap{height:335px}.chart-grid canvas{height:150px}}
+@media(max-width:1250px){.workspace{grid-template-columns:235px minmax(380px,1fr);gap:18px}.tutor-column{grid-column:1/-1;display:grid;grid-template-columns:1fr 235px;gap:18px}.tutor-panel{display:grid;grid-template-columns:220px 1fr;column-gap:26px}.tutor-title,.tutor-intro,#question-form,#plan-response{grid-column:1}.tutor-separator{display:none}.tutor-panel>.eyebrow{grid-column:2;grid-row:1}.tutor-insight{grid-column:2;grid-row:2/5}.tutor-panel>#explain-result{grid-column:2;grid-row:5;text-align:left}.tutor-panel>.micro-note{grid-column:2;grid-row:6}.prompt-card{margin-top:0;display:flex;flex-direction:column;justify-content:center}.scene-wrap{height:310px}.site-header{padding:0 28px}.intro h1{font-size:27px}.version{display:none}.metric-grid{gap:10px}}
+@media(max-width:800px){.site-header{height:auto;min-height:78px;padding:17px 20px;flex-wrap:wrap;gap:18px}.brand{font-size:16px}.brand svg{width:35px;height:35px}.brand small{font-size:8px}.site-header nav{gap:3px}.nav-button{padding:8px 12px;font-size:11px}main{padding:0 18px}.intro{padding:27px 0 21px;align-items:start}.intro h1{font-size:24px}.intro>.text-button{display:none}.intro p:not(.eyebrow){font-size:11px}.workspace{grid-template-columns:205px minmax(0,1fr);gap:14px}.controls .panel-heading{padding:16px 14px}.controls form{padding:0 14px}.panel-heading h2{font-size:12px}.scene-wrap{height:270px;margin:0 9px}.scene-label{font-size:8px}.panel-heading{padding:17px 14px}.metric-grid{gap:8px}.metric{padding:10px 9px}.metric>span{font-size:9px}.metric strong{font-size:22px}.metric small{font-size:7px}.chart-grid{grid-template-columns:1fr;gap:0;padding:0 14px 10px}.chart-grid canvas{height:115px}.chart-grid>div:nth-child(2){margin-top:8px}.charts-panel .muted{display:none}.playback{gap:5px;padding:13px 10px}.playback select{width:61px;font-size:8px}.tutor-column{grid-template-columns:1fr}.prompt-card{display:none}.task-grid{gap:12px}.task-card{padding:17px}.task-count{display:none}.task-card h3{font-size:13px}.task-card p{font-size:10px}.section-heading>p{display:none}.comparison-grid{grid-template-columns:1fr}.compare-toolbar{flex-wrap:wrap;gap:10px}.compare-toolbar>div{gap:15px}.guide-layout{grid-template-columns:1fr;gap:10px}.guide-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:15px;padding:0 0 15px}.guide-nav a{font-size:10px}.guide-article{padding:24px}.guide-article h2{font-size:20px}footer{margin:30px 18px 0}.intro>.button{font-size:10px;padding:9px}.export-panel{flex-wrap:wrap}}
+@media(max-width:580px){.site-header{justify-content:center;gap:13px;padding:16px 18px 13px}.site-header nav{width:100%;justify-content:center}.brand svg{width:32px;height:32px}.brand small{display:none}.nav-button{padding:7px 20px}.intro{padding-top:24px;flex-wrap:wrap;gap:14px}.intro h1{font-size:22px}.intro .eyebrow{font-size:9px;margin-bottom:6px}.intro p:not(.eyebrow){font-size:10px;max-width:330px}.workspace{display:flex;flex-direction:column}.controls{width:100%;padding-bottom:14px}.controls form{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;padding:0 16px}.controls fieldset{grid-column:1/-1;margin-bottom:0}.soil-options label>span{flex-direction:row;justify-content:center;padding:9px}.field-note{font-size:9px}.controls legend{font-size:11px;margin-bottom:8px}.soil-dot{width:16px;height:16px;border-width:2px}.controls .panel-heading{padding:16px}.range-field{margin:0}.range-field>label{font-size:10px;margin-bottom:5px}output{font-size:15px}.range-ends{font-size:8px}.rain-total{grid-column:1;padding:9px}.fixed-conditions{grid-column:2;margin:0;align-self:center}.run-button{grid-column:1/-1;margin:0}.controls .micro-note{grid-column:1/-1;margin:0}.main-column{width:100%}.scene-wrap{height:265px}.metric strong{font-size:24px}.metric small{font-size:8px}.metric>span{font-size:10px}.chart-grid{grid-template-columns:1fr 1fr;gap:14px}.chart-grid>div:nth-child(2){margin-top:0}.chart-grid canvas{height:130px}.tutor-column{width:100%;display:block}.tutor-panel{display:block;padding:19px}.tutor-separator{display:block;margin:20px 0 15px}.tutor-title h2{font-size:14px}.tutor-intro{font-size:12px;margin:13px 0}.tutor-panel .micro-note{font-size:9px}.tutor-insight{font-size:12px}.task-grid{grid-template-columns:1fr}.task-card{padding:18px 20px}.task-card h3{font-size:15px}.task-card p{font-size:11px}.task-count{display:block}.task-card .button{font-size:11px}.task-section{padding-top:25px}.section-heading h2{font-size:17px}.comparison-grid{margin-top:15px;gap:15px}.compare-toolbar>div{gap:12px}.compare-toolbar .text-button{font-size:10px}.guide-article{padding:22px}.guide-article h2{font-size:18px}.guide-article>p{font-size:12px}.dialog-actions{flex-wrap:wrap}.dialog-actions .button{flex:1;font-size:10px;padding:9px}.export-panel{padding:20px}.export-panel .button{width:100%}footer{font-size:9px;flex-direction:column;gap:5px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.record-panel .table-scroll{max-height:390px;overflow:auto}.record-panel thead{position:sticky;top:0;z-index:1}
+
+/* v0.3 inquiry notes and snapshot comparisons */
+.preparation{padding:22px 25px;margin-bottom:22px}.preparation .eyebrow{margin:0 0 8px}.preparation .muted{margin:0 0 18px;line-height:1.8}
+.notebook{margin-top:24px}.notebook-body{padding:0 25px 22px}.notebook-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.notebook-grid label{display:flex;flex-direction:column;gap:9px;font-size:12px;color:#506448}
+.notebook-grid textarea{resize:vertical;min-height:72px;width:100%;padding:12px;font:inherit;font-size:12px;line-height:1.8;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:#fcfdf7;box-sizing:border-box}
+.notebook-grid textarea:focus{outline:2px solid #8aa678;outline-offset:2px}.notebook-grid textarea:disabled{background:#f1f3e9;color:#829174}
+.prediction-readout{font-size:12px;line-height:1.9;background:#eff3e6;border-radius:8px;padding:10px 15px;margin-bottom:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prediction-readout p{margin:5px 0}.notebook-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}
+.storage-status{max-width:1484px;margin:24px auto 0;padding:12px 20px;background:#edf2e6;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.7;color:#536b49}
+.storage-status.warning{background:#fff1df;color:#895a2d}.cover-warning{font-size:11px;line-height:1.7;color:#91632d;grid-column:1/-1}
+.process-panel{margin-top:24px;overflow:hidden}.process-panel canvas{display:block;width:100%;height:290px}.process-panel .chart-note{font-size:11px;color:#7d8c6e;line-height:1.8;padding:0 25px}
+.baseline-row{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:18px 25px;border-top:1px solid var(--line);font-size:12px}
+.baseline-row select{max-width:100%;min-width:160px}.baseline-row .muted{font-size:11px}.process-panel select{padding:8px;border:1px solid var(--line);border-radius:7px;background:#f7f9ef;color:var(--ink)}
+.rename-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;font-size:12px}.rename-row input{flex:1;min-width:120px;padding:10px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.note-readout{white-space:pre-wrap;overflow-wrap:anywhere}.snapshot-origin{background:#edf2e4;padding:12px;border-radius:8px}#record-detail pre{overflow:auto;max-height:200px}.dialog-actions{flex-wrap:wrap}
+@media(max-width:800px){.storage-status{margin:20px 18px 0}.process-panel .panel-heading{flex-wrap:wrap;gap:12px}.process-panel canvas{height:260px}}
+@media(max-width:580px){.preparation{padding:18px;margin-bottom:16px}.notebook-grid{grid-template-columns:1fr;gap:15px}.notebook-body{padding:0 18px 18px}.notebook-actions{flex-wrap:wrap}.process-panel .chart-note{padding:0 15px}.baseline-row{padding:15px}.compare-toolbar>div{flex-wrap:wrap}.rename-row .button{font-size:11px}}
+</style></head>
+<body>
+<header class="site-header">
+<a class="brand" href="#lab"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M7 29 19 11 33 29Z" fill="#dce6c8"/><path d="m7 29 16-8 10 8" fill="#dca05c"/></svg><span>智构地理实验<small>GEO EXPLORER / 水土流失</small></span></a>
+<nav aria-label="主导航"><button class="nav-button active" data-page="lab">实验台</button><button class="nav-button" data-page="compare">对照分析 <span id="record-count">0</span></button><button class="nav-button" data-page="guide">实验手册</button></nav><span class="version"><i></i>教学原型 v0.3</span></header>
+<main>
+<section class="page active" id="page-lab" aria-label="实验台">
+<div class="intro"><div><p class="eyebrow">观察 · 比较 · 解释</p><h1>一场雨，怎样带走土壤？</h1><p>改变一个条件，追踪水与泥沙的旅程。让你的判断，有实验数据作依据。</p></div><button class="text-button" data-go="guide">开始前，读一读实验指南 ↗</button></div>
+<section class="panel preparation"><div><p class="eyebrow">下一次运行 · 给预测留一份记录</p><p class="muted">自由实验沿用这里的问题；预设任务使用任务问题。预测可不填，填写后会随本次结果保存。</p></div><div class="notebook-grid"><label>研究问题<textarea id="research-question" rows="2" maxlength="3000" placeholder="例如：覆盖率提高后，泥沙输出如何变化？"></textarea></label><label>我的预测与理由<textarea id="prediction" rows="2" maxlength="3000" placeholder="我预测……因为……"></textarea></label></div></section>
+<div class="workspace">
+<aside class="controls panel"><div class="panel-heading"><h2><span class="step">01</span>设置实验条件</h2><button id="reset" class="text-button">重置</button></div>
+<form id="parameters">
+<fieldset><legend>土壤类型 <span class="help" title="选择土壤会同时改变入渗与抗侵蚀等性质。">组合预设</span></legend><div class="soil-options">
+<label><input type="radio" name="soil" value="sand"><span><i class="soil-dot sand"></i>砂土</span></label><label><input type="radio" name="soil" value="loam" checked><span><i class="soil-dot loam"></i>壤土</span></label><label><input type="radio" name="soil" value="clay"><span><i class="soil-dot clay"></i>黏土</span></label></div><p id="soil-note" class="field-note">不同土壤的入渗与抗侵蚀性质需要一起考虑。</p></fieldset>
+<div class="range-field"><label for="slope">坡面坡度 <output id="slope-value" for="slope">15 °</output></label><input id="slope" name="slope" type="range" min="0" max="35" step="1" value="15"><div class="range-ends"><span>0° 平缓</span><span>35° 陡峭</span></div></div>
+<div class="range-field"><label for="rain">降雨强度 <output id="rain-value" for="rain">60 mm/h</output></label><input id="rain" name="rain" type="range" min="0" max="120" step="5" value="60"><div class="range-ends"><span>0</span><span>120 mm/h</span></div></div>
+<div class="range-field"><label for="duration">降雨历时 <output id="duration-value" for="duration">30 min</output></label><input id="duration" name="duration" type="range" min="5" max="90" step="5" value="30"><div class="range-ends"><span>5 min</span><span>90 min</span></div></div>
+<div class="range-field"><label for="cover">植被覆盖率 <output id="cover-value" for="cover">30 %</output></label><input id="cover" name="cover" type="range" min="0" max="100" step="5" value="30"><div class="range-ends"><span>裸地</span><span>完全覆盖</span></div></div>
+<p id="cover-warning" class="warning cover-warning" hidden>100%覆盖时剥离为零，是本模型的强简化，不代表现实中完全无侵蚀。</p><div class="rain-total"><span>本场总雨量</span><strong id="rain-total">30.0 <small>mm</small></strong></div>
+<details class="fixed-conditions"><summary>查看固定条件</summary><p>坡面水平投影20 m × 5 m<br>均匀坡面、均匀降雨<br>初始无地表水，各土壤采用预设初始状态<br>降雨后继续计算15 min退水</p><p>图中坡面为过程示意，不按实际比例绘制。</p></details>
+<button class="button primary run-button" id="run" type="submit">▶　运行实验</button><p id="pending-note" class="micro-note">先作出预测，再开始实验。</p>
+</form></aside>
+<div class="main-column">
+<section class="scene-panel panel"><div class="panel-heading"><h2><span class="step">02</span>观察坡面过程</h2><span class="status-tag" id="run-status">等待实验</span></div><div class="scene-wrap"><canvas id="landscape" aria-label="降雨、植被、径流与坡底收集的过程示意"></canvas><div class="scene-label top-left"><span class="tiny-dot blue"></span>降雨 → 入渗 → 径流</div><div class="scene-label bottom-left">水平投影 20 m × 5 m <span>/ 示意图</span></div><div id="scene-soil" class="scene-label bottom-right">壤土预设</div></div>
+<div class="playback"><button id="play-pause" class="icon-button" aria-label="播放过程回放" disabled>▶</button><span id="elapsed">0.0 min</span><input id="timeline" type="range" min="0" max="100" value="0" aria-label="实验时间轴" disabled><span id="end-time">—</span><select id="speed" aria-label="回放速度"><option value="1">1× 回放</option><option value="2">2× 回放</option><option value="4">4× 回放</option></select></div></section>
+<div class="metric-grid" aria-live="polite"><article class="metric"><span>坡底累计径流</span><strong id="metric-runoff">—</strong><small>mm / 单位面积水深</small></article><article class="metric sediment"><span>坡底累计输出泥沙</span><strong id="metric-sediment">—</strong><small>g/m² / 单位面积质量</small></article><article class="metric"><span>累计入渗</span><strong id="metric-infiltration">—</strong><small>mm / 进入土壤的水</small></article></div>
+<section class="charts-panel panel"><div class="panel-heading"><h2>过程曲线</h2><span class="muted" id="chart-label">运行后生成 · 跟随回放进度</span></div><div class="chart-grid"><div><p><span class="tiny-dot blue"></span>累计径流 <small>mm</small></p><canvas id="runoff-chart" aria-label="累计径流随时间变化曲线"></canvas></div><div><p><span class="tiny-dot orange"></span>累计输出泥沙 <small>g/m²</small></p><canvas id="sediment-chart" aria-label="累计输出泥沙随时间变化曲线"></canvas></div></div></section>
+<p class="model-note">ⓘ 本实验使用未校准的简化教学模型。结果用于探究比较，不能替代真实测量或工程预测。<button class="text-button" data-go="guide">了解模型边界 ↗</button></p>
+</div>
+<aside class="tutor-column"><section class="tutor-panel panel"><div class="tutor-title"><div class="spark">✳</div><div><h2>实验助教</h2><span class="mode-badge">规则指导 · 未接入大模型</span></div></div><p class="tutor-intro">从一个好问题开始。试着问：植被覆盖如何影响水土流失？</p><form id="question-form"><label class="sr-only" for="question">输入研究问题</label><textarea id="question" maxlength="300" rows="3" placeholder="我想研究……"></textarea><button class="button secondary" type="submit">生成对照方案 ↗</button></form><div id="plan-response" class="plan-response" aria-live="polite"></div><div class="tutor-separator"></div><p class="eyebrow">本次实验提示</p><div id="tutor-insight" class="tutor-insight"><p>先写下预测：提高覆盖率后，径流和泥沙输出会怎样变化？</p><p>运行后，试着用具体数值支持你的解释。</p></div><button class="text-button" id="explain-result" disabled>查看完整结果并生成指导 →</button><p class="micro-note">当前指导由规则和实际计算数据生成，不是大模型回答。</p></section><section class="prompt-card"><span class="eyebrow">想一想</span><h3>被冲离的土，<br>都会流出坡面吗？</h3><p>留意剥离、沉积与坡底输出之间的区别。</p></section></aside>
+</div>
+<section class="panel notebook"><div class="panel-heading"><h2>我的探究笔记</h2><span class="mode-badge">随实验记录保存</span></div><div class="notebook-body"><p id="notebook-context" class="muted"></p><div class="prediction-readout"><p id="saved-question"></p><p id="saved-prediction"></p></div><div class="notebook-grid"><label>我观察到<textarea id="note-observation" rows="3" maxlength="3000" placeholder="描述变化，不急着解释原因。"></textarea></label><label>支持判断的数据<textarea id="note-evidence" rows="3" maxlength="3000" placeholder="引用组别、时间、数值与单位。"></textarea></label><label>我的解释与待验证之处<textarea id="note-explanation" rows="3" maxlength="3000" placeholder="区分模型结果、可能机制与真实证据。"></textarea></label><label>下一步实验<textarea id="note-nextStep" rows="3" maxlength="3000" placeholder="下一轮只改变什么？要保持什么不变？"></textarea></label></div><div class="notebook-actions"><p class="muted">输入后自动保存；详细保存状态见页面底部。</p><button id="save-notes" class="button secondary" disabled>保存笔记</button></div></div></section>
+<section class="task-section"><div class="section-heading"><div><p class="eyebrow">从观察走向探究</p><h2>选择一个实验任务</h2></div><p>自动设置对照条件，保留每一组结果。</p></div><div id="task-cards" class="task-grid"></div></section>
+</section>
+<section class="page" id="page-compare" aria-label="对照分析">
+<div class="intro"><div><p class="eyebrow">用数据回答问题</p><h1>哪些变化，值得解释？</h1><p>选择记录进行比较。每条记录保留计算时的结果和版本。当前新实验包含降雨与随后15分钟退水过程。</p></div><button class="button secondary" id="export-all">导出全部记录 CSV ↓</button></div>
+<div class="compare-toolbar"><p id="selection-label">选择最多9组记录</p><div><button class="text-button" id="select-recent">选择最近9组</button><button class="text-button" id="clear-selection">取消选择</button><button class="text-button" id="export-selected">分享所选 JSON</button><button class="text-button" id="export-json">完整备份 JSON</button><label class="text-button file-button">导入备份<input id="import-json" type="file" accept="application/json,.json" hidden></label></div></div>
+<div class="panel record-panel"><div class="table-scroll"><table><thead><tr><th><span class="sr-only">选择</span></th><th>实验记录</th><th>土壤</th><th>坡度 °</th><th>雨强 mm/h</th><th>历时 min</th><th>覆盖 %</th><th>径流 mm</th><th>泥沙 g/m²</th><th>操作</th></tr></thead><tbody id="records-body"></tbody></table></div><div id="empty-records" class="empty-state"><span>↗</span><h3>你的第一份实验记录，从这里开始。</h3><p>运行一次实验，或选择一个预设实验任务。</p><button class="button primary" data-go="lab">进入实验台</button></div></div>
+<div class="comparison-grid"><section class="panel"><div class="panel-heading"><h2>组间比较</h2><select id="compare-measure" aria-label="比较指标"><option value="sediment">输出泥沙 · g/m²</option><option value="runoff">累计径流 · mm</option><option value="infiltration">累计入渗 · mm</option></select></div><canvas id="comparison-chart" aria-label="所选实验结果比较柱状图"></canvas><div class="chart-key" id="comparison-key"></div></section><section class="panel analysis-panel"><div class="panel-heading"><h2>基于结果的指导</h2><span class="mode-badge">规则分析</span></div><p class="chart-note" style="padding:0 24px;font-size:11px;color:#7d8c6e">规则指导按条件排序比较；下方基准组选择只影响差值表。</p><div id="comparison-insight"><p class="muted">选择至少两组记录，检查条件，再比较结果。</p></div></section></div>
+<section class="panel process-panel"><div class="panel-heading"><h2>把过程放在同一时间轴上</h2><select id="process-measure" aria-label="过程曲线指标"><option value="discharge">出流强度 · mm/h</option><option value="runoff">累计径流 · mm</option><option value="sediment">累计输出泥沙 · g/m²</option></select></div><canvas id="process-chart" aria-label="所选实验过程叠加曲线"></canvas><div class="chart-key" id="process-key"></div><p class="chart-note">横轴从实验开始计时；同色虚线标记停雨时刻，圆点标记计算结束，不外推曲线。颜色与组号对应上方记录。</p><div class="baseline-row"><label for="compare-baseline">选择基准组</label><select id="compare-baseline"></select><span class="muted">差值使用上方“组间比较”的指标。</span></div><div id="difference-table"></div></section>
+<section class="panel export-panel"><div><h3>把观察写进实验记录</h3><p>包含结果快照、模型版本，以及你保存的预测、证据和解释。</p></div><button id="export-report" class="button primary">导出所选实验报告 .md ↓</button></section>
+</section>
+<section class="page" id="page-guide" aria-label="实验手册">
+<div class="intro"><div><p class="eyebrow">理解实验，也理解它的边界</p><h1>你的虚拟实验手册</h1><p>先提出问题，再寻找证据。保持其他条件一致，是比较的第一步。</p></div></div>
+<div class="guide-layout"><nav class="guide-nav" aria-label="手册目录"><a href="#guide-start">01 如何开始</a><a href="#guide-variables">02 参数与条件</a><a href="#guide-measures">03 怎样读数据</a><a href="#guide-model">04 模型与依据</a><a href="#guide-ai">05 助教说明</a></nav><div class="guide-content">
+<article id="guide-start" class="panel guide-article"><span class="eyebrow">01 / 探究过程</span><h2>一次完整实验，只需六步。</h2><ol class="guide-steps"><li><b>提出问题</b><span>例如：覆盖率改变时，坡底泥沙输出怎样变化？</span></li><li><b>写下预测</b><span>说出预测的方向，以及可能的原因。</span></li><li><b>设置对照</b><span>只改变目标变量；土壤×雨强任务使用完整组合。</span></li><li><b>运行与观察</b><span>降雨结束后还会继续计算15分钟退水。</span></li><li><b>比较证据</b><span>检查条件，引用具体数值，不只看动画。</span></li><li><b>解释与追问</b><span>区分观察结果、可能机制和模型预设关系。</span></li></ol></article>
+<article id="guide-variables" class="panel guide-article"><span class="eyebrow">02 / 实验条件</span><h2>哪些能改变，哪些要保持一致？</h2><p>可调参数：土壤预设、坡度0–35°、雨强0–120 mm/h、历时5–90 min、覆盖率0–100%。这些是本原型的教学探索范围。</p><p>固定条件：水平投影20 m × 5 m的均匀坡面、均匀降雨、初始无地表水。土壤采用各自预设初始状态。参数为教学假设，尚未对真实地区校准。</p><div class="notice"><b>雨强变了，总雨量可能也变了。</b><p>总雨量 = 雨强 × 历时 ÷ 60。固定历时比较不同雨强时，总雨量同步变化。等雨量扩展可设30 mm/h×60 min、60 mm/h×30 min、90 mm/h×20 min。</p></div><p>三类土壤绑定一组入渗与抗侵蚀参数，差异不能只归因于颗粒大小。</p></article>
+<article id="guide-measures" class="panel guide-article"><span class="eyebrow">03 / 数据含义</span><h2>离开原位，不等于离开坡面。</h2><dl><dt>坡底累计径流 · mm</dt><dd>流出坡底的水折算为单位水平投影面积水深。面积100 m²时，1 mm对应100 L。</dd><dt>累计入渗 · mm</dt><dd>从地表进入土壤的水深，未模拟完整地下水循环。</dd><dt>坡底输出泥沙 · g/m²</dt><dd>真正流出坡面边界的泥沙质量，按水平投影面积归一化。</dd><dt>剥离、沉积与悬移存量</dt><dd>剥离的土粒可能沉积在坡内，也可能留在水中；剩余部分才从坡底输出。</dd></dl><div class="equation">降雨 = 入渗 + 坡底径流 + 剩余地表水<br>剥离 = 沉积 + 坡底输出 + 剩余悬移泥沙</div><p>本模型不计算蒸发、外来水流和初始泥沙。收支式仅适用于当前假设。每条记录附带收支误差。</p></article>
+<article id="guide-model" class="panel guide-article"><span class="eyebrow">04 / 模型依据与局限</span><h2>计算让现象可追踪，假设决定适用范围。</h2><p>模型采用简化入渗能力、坡面蓄水出流、土粒剥离与悬移泥沙的沉降/输出过程。过程组织参考水文和侵蚀模型，具体系数并非实测值，也不是完整WEPP的复现。</p><p>覆盖率的影响由明确规则给出。因此，在模型中看到某种趋势，并不能独立证明真实自然界中的因果关系，还需文献或实测支持。</p><p>不包含沟道侵蚀、滑坡、复杂地形、长期土壤变化、植被生长和流域汇流。动画是示意，不代表真实流速、粒径或地形比例。</p><div class="source-links"><a href="https://research.fs.usda.gov/rmrs/products/dataandtools/water-erosion-prediction-project-wepp" target="_blank" rel="noreferrer">美国林务局：WEPP过程说明 ↗</a><a href="https://www.epa.gov/water-research/storm-water-management-model-swmm" target="_blank" rel="noreferrer">美国EPA：SWMM与入渗模型资料 ↗</a><details><summary>本原型方程、参数与检查说明</summary><pre class="embedded-notes" style="white-space:pre-wrap;font:12px/1.9 sans-serif;overflow-wrap:anywhere"># 水土流失教学模型与参数说明
+
+版本：0.2.0-teaching。实现文件：`dist/model.js`；验证文件：`tests/model.test.cjs`。
+
+本模型用于“智构地理实验”的第一版交互演示。它是自行设计的、未经过实测校准的集总教学模型，既不是 WEPP 的实现，也不等同于 SWMM。所有预设系数均为教学演示假设，不能作为砂土、壤土或黏土的普适实测参数。
+
+## 1. 研究对象和边界
+
+- 一个均匀坡面，水平投影长度 20 m，宽度 5 m，水平投影面积 100 m²。调坡度时保持投影面积不变。
+- 坡度 0–35°、均匀雨强 0–120 mm/h、降雨历时 5–90 min、覆盖率 0–100%。这些是软件实验范围，不是自然条件的边界。
+- 初始地表无积水、无悬移泥沙。三种土壤使用各自一组入渗和剥离参数；初始土壤湿润状态不对外单独调节。
+- 默认计算步长为 2 s，图表默认每 10 s 取样；降雨终止时刻和结束时刻单独保留。
+- 降雨后继续计算 15 min 退水。结束时仍有存量时，明确标记截断，不能把此时累计输出称为完全退水后的事件总量。
+- 不求解空间流场、细沟或沟蚀、饱和产流、地下水流、蒸发、植被生长以及沉积物再次剥离。
+
+## 2. 文献支持的是过程形式，不是本项目数值
+
+EPA 的 SWMM 水文参考手册说明 Horton 入渗能力随湿润过程衰减，并用累计入渗/等效时间处理供水不足的情形。本项目借鉴这一形式，以实际入渗体积推进等效时间；不实现其完整的干燥恢复、土层水分或连续模拟程序。[EPA SWMM 水文参考手册](https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=P100NYRA.TXT)
+
+USDA 的 WEPP 用户说明包含入渗、径流、剥离、输移和沉积等过程。本项目据此区分水、泥沙的产生、存储与输出，但采用自行简化的水库与泥沙池，未采用 WEPP 的输沙能力方程、分粒级计算和空间侵蚀求解。[USDA WEPP 用户说明](https://www.ars.usda.gov/ARSUserFiles/50201000/WEPP/usersum2024.pdf)
+
+因此，下文所有系数应标注为“教学假设”。取得观测数据后，才能进行参数拟合、独立验证及误差评价。
+
+## 3. 输入参数与土壤预设
+
+| 参数 | 默认 | 单位 | 软件范围 |
+|---|---:|---|---|
+| 土壤 | 壤土 | 分类 | 砂土、壤土、黏土 |
+| 坡度 | 15 | ° | 0–35 |
+| 均匀雨强 | 60 | mm/h | 0–120 |
+| 降雨历时 | 30 | min | 5–90 |
+| 地表覆盖率 | 30 | % | 0–100 |
+
+| 预设系数 | 砂土 | 壤土 | 黏土 | 单位或解释 |
+|---|---:|---:|---:|---|
+| 初始入渗能力 f₀ | 80 | 45 | 22 | mm/h，教学假设 |
+| 最终入渗能力 f꜀ | 35 | 12 | 4 | mm/h，教学假设 |
+| Horton 衰减率 k | 3 | 3 | 3 | h⁻¹ |
+| 雨滴剥离系数 a | 0.24 | 0.55 | 0.12 | 随下文公式的 mm/min 雨强口径定义 |
+| 水流剥离系数 b | 0.22 | 0.38 | 0.10 | g·m⁻²·min⁻¹·Pa⁻¹ |
+| 临界剪切代理量 τ꜀ | 0.35 | 0.45 | 1.20 | Pa，教学假设 |
+| 基础沉降率 kₛ₀ | 0.55 | 0.16 | 0.07 | min⁻¹ |
+
+预设同时改变多个性质。比较“砂土—壤土—黏土”只能讨论这三组预设的综合差异，不能把结果归因于单一粒径。不得使用模拟结果声称现实中某种土壤在所有条件下流失最大。
+
+## 4. 水量计算
+
+以下时间单位为 min，覆盖比例 c = 覆盖率 / 100，坡度 θ 使用弧度。
+
+### 4.1 入渗能力与等效湿润时间
+
+覆盖作用倍率 m = 1 + 0.3c。
+
+Horton 型能力：
+
+`f(u) = m × [f꜀ + (f₀ − f꜀) × exp(−k × u/60)]`，单位 mm/h。
+
+u 为等效湿润时间，而非简单使用已流逝的实验时间。其累计能力积分为：
+
+`Φ(u) = m × [f꜀ × u/60 + (f₀ − f꜀)/k × (1 − exp(−k × u/60))]`，单位 mm。
+
+每一步：
+
+1. 加入降雨量 `P = I × Δt/60`。
+2. 可入渗能力为 `Φ(u + Δt) − Φ(u)`。
+3. 实际入渗量 `F = min(地表可用水量, 可入渗能力)`。
+4. 求解新的等效时间 u′，使 `Φ(u′) − Φ(u) = F`。供水足够时 u′ = u + Δt；不足时通过二分求解，使弱雨不会无条件耗尽入渗能力。
+
+这是单场事件简化，不模拟土层最终饱和、深层排水或干燥恢复。
+
+### 4.2 地表水库出流
+
+以入渗后的存水量 S* 计算线性水库出流。坡度大于 0 时：
+
+`kₕ = sqrt[tan(θ) / tan(15°)] / (4 + 8c)`，单位 min⁻¹。
+
+坡度为 0 时 kₕ = 0，模型中不产生沿坡重力出流。
+
+`Q = S* × [1 − exp(−kₕ × Δt)]`，单位 mm。
+
+`S_new = S* − Q`。
+
+该式是一种教学水库响应，不是 Manning 方程，也不包含横向溢出。0° 极端案例可能保留大量水，用于检验存量和守恒，不代表实际平地永不外溢。
+
+每步水量应满足：
+
+**累计降雨 = 累计入渗 + 坡底累计径流 + 当前地表存水。**
+
+## 5. 泥沙计算
+
+### 5.1 剥离
+
+先构造剪切代理量：`τ* = 9810 × (S*/1000) × sin(θ)`，单位 Pa。S* 是集总水深，因此 τ* 仅用于表达水深、坡度与剥离的关联，不是空间水动力计算结果。
+
+雨强 r = I/60，以 mm/min 输入。雨滴剥离率：
+
+`Dᵣ = a × r^1.4 × (1 − c)^1.4 × exp(−S*/5)`。
+
+其中 5 的单位为 mm。a 的量纲是 `[g·m⁻²·min⁻¹] / [mm·min⁻¹]^1.4`，这样 Dᵣ 的单位为 g·m⁻²·min⁻¹。
+
+存在坡底出流时，水流剥离率：
+
+`D𝒻 = b × max(τ* − τ꜀, 0) × (1 − c)^1.2`。
+
+新增剥离质量为 `(Dᵣ + D𝒻) × Δt`。初始可剥离物总量限为 6000 g/m²；达到这一教学供给上限后不再产生新剥离。
+
+### 5.2 充分混合泥沙池
+
+新增剥离物进入悬移池 M。没有地表水时，悬移池全部转为坡内沉积；不把泥沙带入土壤入渗水。
+
+有地表水时，沉降率 `kₛ = kₛ₀ × (1 + 2c)`，并计算一个时间步内的总移出量：
+
+`L = M × [1 − exp(−(kₕ + kₛ) × Δt)]`。
+
+其中：
+
+- 坡底输出：`L × kₕ/(kₕ + kₛ)`。
+- 坡内沉积：`L × kₛ/(kₕ + kₛ)`。
+- 剩余悬移质量：`M − L`。
+
+这是一阶、充分混合的集总输移近似。它不区分粒级、不施加输沙能力上限、不模拟再悬浮，也不能展示真实侵蚀位置。动画可示意过程，但不得据此标注局部侵蚀深度。
+
+每步泥沙应满足：
+
+**累计剥离 = 累计沉积 + 坡底累计输出 + 当前悬移存量。**
+
+### 5.3 覆盖的解释边界
+
+覆盖在本模型中被人为简化为提高入渗、延缓出流、减弱剥离并增强沉降。因此，覆盖对这些量的影响部分由模型结构预先给定。观察趋势可以帮助理解假设，不能当成独立发现自然规律的证据。
+
+100% 覆盖使本模型的新增剥离为零，表示“完全屏蔽裸露表面”的边界假设，不表示现实中100%植被覆盖不会侵蚀。
+
+## 6. 输出字段与接口
+
+浏览器：`window.SoilModel`；Node：`require('./dist/model.js')`。
+
+```js
+const result = SoilModel.simulate({
+  soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30
+}, { dtSeconds: 2 });
+```
+
+返回 `params`、`series`、`totals`、`balance` 和 `metadata`。
+
+| series / totals 字段 | 含义 | 单位 |
+|---|---|---|
+| time | 自实验开始的时间 | min |
+| rainfall | 累计降雨量 | mm |
+| infiltration | 累计入渗量 | mm |
+| runoff | 坡底累计径流深 | mm |
+| discharge | 当前一步平均的坡底径流强度 | mm/h |
+| sediment | 坡底累计输出泥沙 | g/m² |
+| detachment | 累计剥离量 | g/m² |
+| deposition | 坡内累计沉积量 | g/m² |
+| surfaceWater | 地表剩余水量 | mm |
+| suspended | 尚在水中存留的泥沙 | g/m² |
+| rainIntensity | 该记录时刻的雨强；雨停时刻起为 0 | mm/h |
+| infiltrationRate | 当前一步平均入渗率 | mm/h |
+
+`totals` 额外包含 `peakDischarge`、`runoffStart`（累计径流首次超过0.001 mm的时刻；无出流为null）、`runoffCoefficient`、`runoffLitres` 和 `sedimentGrams`。最后两项乘以固定投影面积100 m²得到；1 mm = 1 L/m²。
+
+`balance.water` 和 `balance.sediment` 是有符号收支残差，并保留全程最大绝对误差。`metadata` 包含版本、单位、参数性质、面积、计算时长、剩余水沙与 `recessionTruncated`。图表与导出应保留这些信息。
+
+## 7. 已执行的数值检查
+
+运行：`node --test tests/model.test.cjs`。本版共10项测试，通过10项，失败0项。
+
+覆盖内容：在Node虚拟上下文中检验浏览器全局导出分支与CommonJS导出一致（并非真实浏览器操作验证）、确定性、零降雨、低雨全入渗、零坡存储、全覆盖边界、分数历时止雨、单位换算、48组极端组合逐时守恒与非负性、时间步长收敛、非法输入拒绝。
+
+48组极端组合的全程最大收支残差：水量约 5.51 × 10⁻¹² mm，泥沙约 2.15 × 10⁻¹² g/m²。它们属于浮点舍入量级，不代表真实预测误差。
+
+默认条件为壤土、15°坡、60 mm/h降雨30 min、30%覆盖；追加15 min退水后的结果：
+
+| 量 | 模型计算值 |
+|---|---:|
+| 累计降雨 | 30.0000 mm |
+| 累计入渗 | 18.0291 mm |
+| 坡底累计径流 | 11.9709 mm |
+| 坡底累计输出泥沙 | 18.7853 g/m² |
+| 累计剥离 | 50.8937 g/m² |
+| 累计沉积 | 32.1085 g/m² |
+| 剩余地表水 / 悬移泥沙 | 0 / 0 |
+
+| 条件 | 2 s与0.5 s步长的径流相对差 | 2 s与0.5 s步长的泥沙相对差 |
+|---|---:|---:|
+| 默认情景 | 0.000059% | 0.188% |
+| 黏土、35°、120 mm/h、90 min、无覆盖 | 0.000002% | 0.483% |
+
+收支、边界和收敛检查说明程序在已检验情景下的数值表现；它们不构成实测校准，不证明工程精度，也不证明真实教学效果。
+
+## 8. 后续工作
+
+优先选取有明确土壤性质、雨强历时、坡面尺寸及径流/泥沙观测的实验案例，核对单位和研究尺度，再划分校准与独立验证案例。若进一步加入坡长、初始含水量、压实或梯田，必须相应补充机制和参数约束，不能只给当前输出乘一个任意折扣。
+
+</pre></details></div></article>
+<article id="guide-ai" class="panel guide-article"><span class="eyebrow">05 / 实验助教</span><h2>先有证据，再有解释。</h2><p>当前采用规则指导：识别覆盖、坡度、土壤与雨强三类问题，生成预设对照设计；分析模块引用实际计算结果并检查变量变化。它不具有开放式语言理解能力。</p><p>大模型尚未接入。后续将为模型提供实验条件、实际结果和经核对的资料，支持自然语言追问。数值仍由仿真模块计算。</p><p>完整实验快照和笔记保存在当前浏览器的本地数据库中，不上传、不自动跨设备同步。关闭并重新打开同一浏览器、同一地址通常可恢复；清理数据、隐私模式、换浏览器或移动本地文件可能导致记录不可见或丢失，请定期备份。新版 JSON 导入不重算；旧版只有参数的记录会明确标为“旧参数恢复”。详情中的“另存重算”会创建新记录。</p></article>
+<article class="panel guide-article"><span class="eyebrow">06 / 保存与分享</span><h2>把实验室带走，把数据另存一份。</h2><p>“单文件版”已包含页面、样式和脚本，直接发这一个 HTML 文件即可使用，不依赖网络。普通项目中的 index.html 仍需与旁边脚本、样式一起发送。</p><p>单文件版不会自动包含你浏览器里的记录。要分享结果，在对照页勾选记录后导出“分享所选 JSON”；接收者打开实验室再导入。备份含你的笔记，分享前请自行检查内容。</p><p>建议只开一个标签页编辑。同一浏览器的页面共用本地记录；数据库发现其他标签页先保存时，会阻止本页覆盖，提示先备份再刷新合并。不同电脑和浏览器之间不自动同步。</p><p><span class="mode-badge">你正在使用单文件版 · 可直接复制这个 HTML 文件分享</span></p></article>
+</div></div></section>
+</main>
+<div id="storage-status" class="storage-status" role="status" aria-live="polite">正在读取本地记录……</div>
+<footer><span>智构地理实验 · 水土流失虚拟实验室</span><span>提出问题，让证据说话。</span></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="record-dialog"><div class="dialog-heading"><h2 id="record-dialog-title">实验记录</h2><button class="icon-button" id="close-dialog" aria-label="关闭记录">×</button></div><div class="rename-row"><label for="record-label">记录名称</label><input id="record-label" maxlength="60"><button id="rename-record" class="button secondary">保存名称</button></div><div id="record-detail"></div><div class="dialog-actions"><button class="button secondary" id="download-series">导出时间序列 CSV ↓</button><button class="button secondary" id="recompute-record">按当前模型另存重算</button><button class="button primary" id="replay-record">回放 / 编辑笔记</button></div></dialog>
+<script>
+/* Teaching model, not a calibrated erosion predictor. See docs/模型与参数说明.md. */
+(function (root, factory) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SoilModel = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  var VERSION = '0.2.0-teaching';
+  var SOILS = Object.freeze({
+    sand: Object.freeze({ label: '砂土', initialInfiltration: 80, finalInfiltration: 35, decay: 3,
+      splash: 0.24, flow: 0.22, criticalShear: 0.35, settling: 0.55,
+      description: '教学预设：入渗较快，颗粒较易沉降。' }),
+    loam: Object.freeze({ label: '壤土', initialInfiltration: 45, finalInfiltration: 12, decay: 3,
+      splash: 0.55, flow: 0.38, criticalShear: 0.45, settling: 0.16,
+      description: '教学预设：中等入渗，较易剥离。' }),
+    clay: Object.freeze({ label: '黏土', initialInfiltration: 22, finalInfiltration: 4, decay: 3,
+      splash: 0.12, flow: 0.10, criticalShear: 1.20, settling: 0.07,
+      description: '教学预设：入渗较慢，黏聚性使剥离较困难。' })
+  });
+  var DEFAULTS = Object.freeze({ soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30 });
+  var LIMITS = Object.freeze({ slope: [0, 35], rain: [0, 120], duration: [5, 90], cover: [0, 100] });
+  var UNITS = Object.freeze({ time: 'min', rainfall: 'mm', infiltration: 'mm', runoff: 'mm',
+    discharge: 'mm/h', sediment: 'g/m²', detachment: 'g/m²', deposition: 'g/m²',
+    surfaceWater: 'mm', suspended: 'g/m²', rainIntensity: 'mm/h', infiltrationRate: 'mm/h' });
+  function finiteNumber(value, key, low, high) {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < low || value > high)
+      throw new RangeError(key + ' 必须为 ' + low + ' 至 ' + high + ' 之间的有限数值');
+    return value;
+  }
+  function normalize(input) {
+    if (input == null) input = {};
+    if (typeof input !== 'object' || Array.isArray(input)) throw new TypeError('实验条件必须为对象');
+    var p = {};
+    Object.keys(DEFAULTS).forEach(function (key) {
+      p[key] = Object.prototype.hasOwnProperty.call(input, key) ? input[key] : DEFAULTS[key];
+    });
+    if (typeof p.soil !== 'string' || !Object.prototype.hasOwnProperty.call(SOILS, p.soil)) throw new RangeError('未知土壤预设');
+    Object.keys(LIMITS).forEach(function (key) { finiteNumber(p[key], key, LIMITS[key][0], LIMITS[key][1]); });
+    return p;
+  }
+  // Integral of Horton capacity over an increment of equivalent wetting time.
+  function capacityVolume(soil, factor, equivalentMinutes, deltaMinutes) {
+    var startHours = equivalentMinutes / 60, durationHours = deltaMinutes / 60;
+    return factor * (soil.finalInfiltration * durationHours +
+      (soil.initialInfiltration - soil.finalInfiltration) / soil.decay *
+      Math.exp(-soil.decay * startHours) * (-Math.expm1(-soil.decay * durationHours)));
+  }
+  function simulate(input, options) {
+    var p = normalize(input);
+    options = options || {};
+    var dtSeconds = options.dtSeconds == null ? 2 : finiteNumber(options.dtSeconds, 'dtSeconds', 0.25, 10);
+    var recessionMinutes = options.recessionMinutes == null ? 15 : finiteNumber(options.recessionMinutes, 'recessionMinutes', 0, 60);
+    var sampleSeconds = options.sampleSeconds == null ? 10 : finiteNumber(options.sampleSeconds, 'sampleSeconds', 0.25, 60);
+    var soil = SOILS[p.soil], cover = p.cover / 100;
+    var infiltrationFactor = 1 + 0.3 * cover;
+    var slopeRadians = p.slope * Math.PI / 180;
+    // Conceptual linear surface-water reservoir; not a Manning solver.
+    var routingK = p.slope === 0 ? 0 : Math.sqrt(Math.tan(slopeRadians) / Math.tan(Math.PI / 12)) / (4 + 8 * cover);
+    var settleK = soil.settling * (1 + 2 * cover);
+    var rainSeconds = p.duration * 60, endSeconds = rainSeconds + recessionMinutes * 60;
+    var timeSeconds = 0, nextSample = sampleSeconds, equivalentMinutes = 0;
+    var rainfall = 0, infiltration = 0, runoff = 0, water = 0;
+    var detachment = 0, deposition = 0, sediment = 0, suspended = 0;
+    var discharge = 0, infiltrationRate = 0, firstRunoff = null, peakDischarge = 0;
+    var maxWaterError = 0, maxSedimentError = 0, series = [];
+    function snapshot() {
+      return { time: timeSeconds / 60, rainfall: rainfall, infiltration: infiltration,
+        runoff: runoff, discharge: discharge, sediment: sediment, detachment: detachment,
+        deposition: deposition, surfaceWater: water, suspended: suspended,
+        rainIntensity: timeSeconds < rainSeconds ? p.rain : 0, infiltrationRate: infiltrationRate };
+    }
+    series.push(snapshot());
+    while (timeSeconds < endSeconds - 1e-8) {
+      var stepSeconds = Math.min(dtSeconds, endSeconds - timeSeconds, nextSample - timeSeconds);
+      if (timeSeconds < rainSeconds) stepSeconds = Math.min(stepSeconds, rainSeconds - timeSeconds);
+      var dt = stepSeconds / 60;
+      var rainRate = timeSeconds < rainSeconds ? p.rain / 60 : 0;
+      var rainDepth = rainRate * dt;
+      rainfall += rainDepth;
+      water += rainDepth;
+      var capacity = capacityVolume(soil, infiltrationFactor, equivalentMinutes, dt);
+      var enteringSoil = Math.min(water, capacity);
+      // Advance the integrated curve only by actual infiltrated volume.
+      if (enteringSoil >= capacity && capacity > 0) equivalentMinutes += dt;
+      else if (enteringSoil > 0) {
+        var low = 0, high = dt;
+        for (var n = 0; n < 30; n++) {
+          var middle = (low + high) / 2;
+          if (capacityVolume(soil, infiltrationFactor, equivalentMinutes, middle) < enteringSoil) low = middle;
+          else high = middle;
+        }
+        equivalentMinutes += (low + high) / 2;
+      }
+      water -= enteringSoil;
+      infiltration += enteringSoil;
+      infiltrationRate = enteringSoil / dt * 60;
+      var beforeRouting = water;
+      var leavingWater = beforeRouting * (-Math.expm1(-routingK * dt));
+      water -= leavingWater;
+      runoff += leavingWater;
+      discharge = leavingWater / dt * 60;
+      if (firstRunoff === null && runoff > 0.001) firstRunoff = (timeSeconds + stepSeconds) / 60;
+      peakDischarge = Math.max(peakDischarge, discharge);
+      var shear = 9810 * beforeRouting / 1000 * Math.sin(slopeRadians);
+      var splashRate = soil.splash * Math.pow(rainRate, 1.4) * Math.pow(1 - cover, 1.4) * Math.exp(-beforeRouting / 5);
+      var flowRate = leavingWater > 0 ? soil.flow * Math.max(0, shear - soil.criticalShear) * Math.pow(1 - cover, 1.2) : 0;
+      var detached = Math.min(Math.max(0, 6000 - detachment), (splashRate + flowRate) * dt);
+      detachment += detached;
+      suspended += detached;
+      if (beforeRouting <= 1e-12) {
+        deposition += suspended;
+        suspended = 0;
+      } else {
+        // Simultaneous first-order export and settling, conserving sediment mass.
+        var lossK = routingK + settleK;
+        var loss = suspended * (-Math.expm1(-lossK * dt));
+        var exported = loss * routingK / lossK;
+        var settled = loss - exported;
+        suspended -= loss;
+        sediment += exported;
+        deposition += settled;
+      }
+      timeSeconds += stepSeconds;
+      maxWaterError = Math.max(maxWaterError, Math.abs(rainfall - infiltration - runoff - water));
+      maxSedimentError = Math.max(maxSedimentError, Math.abs(detachment - deposition - sediment - suspended));
+      var atSample = Math.abs(timeSeconds - nextSample) < 1e-7;
+      var atRainEnd = Math.abs(timeSeconds - rainSeconds) < 1e-7;
+      var atEnd = Math.abs(timeSeconds - endSeconds) < 1e-7;
+      if (atSample || atRainEnd || atEnd) series.push(snapshot());
+      if (atSample) nextSample += sampleSeconds;
+    }
+    var totals = snapshot();
+    totals.peakDischarge = peakDischarge;
+    totals.runoffStart = firstRunoff;
+    totals.runoffCoefficient = rainfall > 0 ? runoff / rainfall : 0;
+    totals.runoffLitres = runoff * 100;
+    totals.sedimentGrams = sediment * 100;
+    return { params: p, series: series, totals: totals,
+      balance: { water: rainfall - infiltration - runoff - water,
+        sediment: detachment - deposition - sediment - suspended,
+        maxWaterError: maxWaterError, maxSedimentError: maxSedimentError },
+      metadata: { version: VERSION, kind: 'uncalibrated-teaching-model', calibrated: false,
+        parameterBasis: '全部数值均为教学演示假设，未依据特定地点观测数据校准。',
+        areaM2: 100, horizontalLengthM: 20, widthM: 5,
+        dtSeconds: dtSeconds, sampleSeconds: sampleSeconds,
+        rainfallDurationMinutes: p.duration, recessionMinutes: recessionMinutes,
+        simulationDurationMinutes: endSeconds / 60,
+        remainingSurfaceWaterMm: water, remainingSuspendedGm2: suspended,
+        recessionTruncated: water > 1e-6 || suspended > 1e-6,
+        equivalentWettingMinutes: equivalentMinutes, units: UNITS,
+        limitations: [
+          '单一均匀坡面集总模型，不求解空间流场、细沟发育、饱和产流或沟蚀。',
+          '坡面水平投影面积为100 m²；结果按该面积归一化。',
+          '覆盖被简化为提高入渗能力、减慢出流、降低剥离并加快沉降；并非普适经验规律。',
+          '泥沙采用充分混合池和一阶沉降，未分粒级或施加输沙能力方程，也不模拟沉积物再次剥离。',
+          '累计剥离量 = 坡内累计沉积量 + 坡底累计输出量 + 结束时水中存量。',
+          '停止时仍有水和泥沙存量时，输出不代表完全退水后的总量。',
+          '仅用于比较本模型内的教学情景，不提供工程预测精度。'
+        ]
+      }
+    };
+  }
+  return Object.freeze({ VERSION: VERSION, SOILS: SOILS, DEFAULTS: DEFAULTS, LIMITS: LIMITS,
+    UNITS: UNITS, normalize: normalize, simulate: simulate });
+});
+
+
+</script>
+<script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SoilTutor = factory();
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const BASE = { soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30 };
+  const SOIL_NAMES = { sand: '砂土', loam: '壤土', clay: '黏土' };
+  const LABELS = { soil: '土壤预设', slope: '坡度', rain: '雨强', duration: '降雨历时', cover: '植被覆盖率' };
+  const KEYS = Object.keys(BASE);
+  const TASKS = [
+    { id: 'cover', title: '植被覆盖对比',
+      question: '相同降雨和坡面条件下，植被覆盖率改变后，径流与泥沙输出怎样变化？',
+      description: '比较 0%、40%、80% 三种覆盖率，观察曲线和坡底输出。', variable: '植被覆盖率',
+      controls: ['壤土预设', '坡度 15°', '雨强 60 mm/h', '降雨历时 30 min', '坡面水平投影面积 20 m × 5 m'],
+      levels: [0, 40, 80], runs: [0, 40, 80].map(cover => ({ ...BASE, cover })) },
+    { id: 'slope', title: '坡度对比',
+      question: '保持土壤、降雨和覆盖条件一致，坡度变化会怎样影响坡底径流与泥沙输出？',
+      description: '比较 5°、15°、25° 三种坡度，区分输出速度与累计总量。', variable: '坡度',
+      controls: ['壤土预设', '雨强 60 mm/h', '降雨历时 30 min', '植被覆盖率 30%', '坡面水平投影面积 20 m × 5 m'],
+      levels: [5, 15, 25], runs: [5, 15, 25].map(slope => ({ ...BASE, slope })) },
+    { id: 'soil-rain', title: '土壤类型 × 降雨强度',
+      question: '不同雨强下，三类土壤预设之间的径流和泥沙输出差异是否发生变化？',
+      description: '三类土壤与三个雨强组成 9 组实验；先在相同雨强内比较土壤，再跨雨强观察。', variable: '土壤预设与雨强',
+      controls: ['坡度 15°', '降雨历时 30 min', '植被覆盖率 30%', '坡面水平投影面积 20 m × 5 m'],
+      levels: { soil: ['sand', 'loam', 'clay'], rain: [30, 60, 90] },
+      runs: [30, 60, 90].flatMap(rain => ['sand', 'loam', 'clay'].map(soil => ({ ...BASE, soil, rain }))) }
+  ];
+  function plan(question) {
+    const text = typeof question === 'string' ? question.trim() : '';
+    const focus = text.replace(/(?:在)?(?:相同|固定|保持)[^，,。；;]*(?:条件下|条件一致|不变)[，,。；;]?\s*/g, '')
+      .replace(/^(?:相同|固定|保持)[^，,。；;]*[，,。；;]\s*/, '');
+    const coverage = /植被|覆盖|草地|cover/i.test(focus);
+    const slope = /坡度|陡坡|坡面陡|斜坡|倾斜|slope/i.test(focus);
+    const soilRain = /土壤|砂土|沙土|壤土|黏土|粘土|颗粒|雨|soil|rain/i.test(focus);
+    if ([coverage, slope, soilRain].filter(Boolean).length !== 1) {
+      return { matched: false, title: '请选择一个实验方向', runs: [], controls: [],
+        message: text ? '规则指导暂不能准确识别这个问题。目前支持“植被覆盖对比”“坡度对比”和“土壤类型 × 雨强”三类任务；请先选择一个方向，或直接使用实验任务卡。'
+          : '请描述你想比较的条件，例如“比较不同植被覆盖率的影响”。当前使用关键词规则匹配，尚未连接大语言模型。' };
+    }
+    const task = TASKS.find(item => item.id === (coverage ? 'cover' : slope ? 'slope' : 'soil-rain'));
+    return { matched: true, taskId: task.id, title: task.title,
+      message: task.description + ' 这是预设规则生成的方案，请先核对研究问题和固定条件。',
+      runs: task.runs.map(params => ({ ...params })), controls: task.controls.slice() };
+  }
+  function format(value) {
+    if (!Number.isFinite(value)) return '缺失';
+    return value.toLocaleString('zh-CN', { maximumFractionDigits: value !== 0 && Math.abs(value) < 0.1 ? 4 : 2 });
+  }
+  function setting(key, value) {
+    if (key === 'soil') return SOIL_NAMES[value] || String(value);
+    return format(value) + ({ slope: '°', rain: ' mm/h', duration: ' min', cover: '%' }[key] || '');
+  }
+  function change(label, first, last, unit) {
+    if (Math.abs(last - first) < 1e-9) return label + '保持一致（' + format(first) + ' ' + unit + '）。';
+    const sentence = label + '由 ' + format(first) + ' 变为 ' + format(last) + ' ' + unit;
+    if (Math.abs(first) < 1e-12) return sentence + '；基准值为 0，不计算相对变化率。';
+    return sentence + '，相对基准' + (last > first ? '增加' : '减少') + ' ' + format(Math.abs(last - first) / first * 100) + '%。';
+  }
+  function validRun(run) {
+    if (!run || !run.params || !run.totals || !SOIL_NAMES[run.params.soil]) return false;
+    if (!KEYS.filter(key => key !== 'soil').every(key => Number.isFinite(run.params[key]))) return false;
+    return ['runoff', 'sediment'].every(key => Number.isFinite(run.totals[key]) && run.totals[key] >= 0);
+  }
+  function analyze(input) {
+    const all = Array.isArray(input) ? input : [];
+    const runs = all.filter(validRun);
+    const output = { summary: '', observations: [], questions: [], warnings: [] };
+    if (runs.length !== all.length) output.warnings.push('部分记录缺少有效的参数、径流或泥沙结果，已从分析中排除；请重新运行对应实验。');
+    if (!runs.length) {
+      output.summary = '还没有可分析的实验记录。';
+      output.questions.push('先运行一组基准实验，再只改变一个条件进行对照。');
+      return output;
+    }
+    const signature = run => JSON.stringify(KEYS.map(key => run.params[key]));
+    const unique = Array.from(new Map(runs.map(run => [signature(run), run])).values());
+    if (unique.length < runs.length) output.warnings.push('存在完全相同条件的重复记录。相同设置的确定性模拟不是独立实测重复，不能据此计算统计显著性。');
+    const values = Object.fromEntries(KEYS.map(key => [key, [...new Set(unique.map(run => run.params[key]))]]));
+    const changed = KEYS.filter(key => values[key].length > 1);
+    const minimum = key => Math.min(...unique.map(run => run.totals[key]));
+    const maximum = key => Math.max(...unique.map(run => run.totals[key]));
+    if (unique.length === 1) {
+      const run = unique[0];
+      output.summary = '已有 1 组不同条件的实验，尚不能作组间比较。';
+      output.observations.push('坡底累计径流为 ' + format(run.totals.runoff) + ' mm，累计输出泥沙为 ' + format(run.totals.sediment) + ' g/m²。');
+      output.questions.push('如果只改变覆盖率，你预测哪条曲线会变化？运行对照组后再核对。');
+    } else {
+      output.observations.push('已比较 ' + unique.length + ' 组不同条件：坡底累计径流范围 ' + format(minimum('runoff')) + '—' + format(maximum('runoff')) + ' mm；输出泥沙范围 ' + format(minimum('sediment')) + '—' + format(maximum('sediment')) + ' g/m²。');
+      const factorial = changed.length === 2 && changed.includes('soil') && changed.includes('rain') &&
+        unique.length === values.soil.length * values.rain.length &&
+        values.soil.every(soil => values.rain.every(rain => unique.some(run => run.params.soil === soil && run.params.rain === rain)));
+      if (factorial) {
+        output.summary = '这是一组完整的土壤预设 × 雨强组合实验，可以在各雨强内部比较土壤，再比较差异是否随雨强变化。';
+        values.rain.slice().sort((a, b) => a - b).forEach(rain => {
+          const rows = unique.filter(run => run.params.rain === rain).sort((a, b) => ['sand', 'loam', 'clay'].indexOf(a.params.soil) - ['sand', 'loam', 'clay'].indexOf(b.params.soil));
+          output.observations.push('雨强 ' + format(rain) + ' mm/h：' + rows.map(run => SOIL_NAMES[run.params.soil] + '径流 ' + format(run.totals.runoff) + ' mm、泥沙 ' + format(run.totals.sediment) + ' g/m²').join('；') + '。');
+        });
+        output.questions.push('同一雨强下，哪种预设输出泥沙最多？换一个雨强后，差异的大小或顺序是否改变？');
+        output.questions.push('哪些差异可能同时涉及入渗、剥离和沉降？请结合模型说明，提出下一步验证办法。');
+      } else if (changed.length === 1) {
+        const variable = changed[0];
+        const ordered = unique.slice().sort((a, b) => variable === 'soil'
+          ? ['sand', 'loam', 'clay'].indexOf(a.params.soil) - ['sand', 'loam', 'clay'].indexOf(b.params.soil)
+          : a.params[variable] - b.params[variable]);
+        const first = ordered[0], last = ordered[ordered.length - 1];
+        output.summary = '记录中只有' + LABELS[variable] + '发生变化，可以在当前模型、固定条件与参数范围内进行对照。';
+        output.observations.push('以' + LABELS[variable] + ' ' + setting(variable, first.params[variable]) + '为基准，与 ' + setting(variable, last.params[variable]) + '比较：' + change('累计径流', first.totals.runoff, last.totals.runoff, 'mm'));
+        output.observations.push(change('累计输出泥沙', first.totals.sediment, last.totals.sediment, 'g/m²'));
+        if (ordered.length > 2) output.questions.push('以上变化率比较了两端条件；中间水平是否也呈现相同趋势？请查看完整曲线和表格。');
+        output.questions.push(variable === 'slope'
+          ? '径流更快到达坡底，是否一定意味着累计径流更多？请同时比较流率曲线和累计量。'
+          : variable === 'cover' ? '径流与泥沙输出的变化比例是否相同？这提示了哪些需要进一步检验的过程？'
+          : '如果换一组固定条件，这个差异还会出现吗？请设计下一轮对照。');
+      } else {
+        output.summary = '这些记录同时改变了多个条件，暂不能作为单因素实验直接归因。';
+        output.warnings.push('同时变化的条件：' + changed.map(key => LABELS[key]).join('、') + '。当前记录也未构成完整的土壤 × 雨强组合；建议固定其余条件后重做对照。');
+        output.questions.push('你最想检验哪一个因素？先保留基准组，再只改变该因素。');
+      }
+    }
+    if (values.soil.length > 1) output.warnings.push('土壤预设同时包含入渗与抗侵蚀等性质；比较结果不能全部归因于颗粒大小。');
+    if (values.rain.length > 1 && values.duration.length === 1) {
+      output.warnings.push('历时固定为 ' + format(values.duration[0]) + ' min，雨强变化时总雨量也变化（' + values.rain.slice().sort((a, b) => a - b).map(rain => format(rain * values.duration[0] / 60) + ' mm').join('、') + '）；不能把差异解释为“相同总雨量下的雨强效应”。');
+    }
+    output.warnings.push('以上解释来自预设规则和本次计算数据，未调用大语言模型。数值采用未校准教学模型，不代表真实地区的预测结果。');
+    return output;
+  }
+  return { VERSION: '0.2.0-rules', MODE: 'rules', TASKS, plan, analyze };
+}));
+
+
+</script>
+<script>
+/* Versioned experiment snapshots. Importing schema 3 never calls the model. */
+(function(root,factory){
+  'use strict';
+  if(typeof module==='object'&&module.exports) module.exports=factory(require('./model.js'));
+  else root.SoilRecords=factory(root.SoilModel);
+})(typeof globalThis!=='undefined'?globalThis:this,function(M){
+  'use strict';
+  const SCHEMA=3, MAX_RECORDS=60;
+  const NOTE_KEYS=['question','prediction','observation','evidence','explanation','nextStep'];
+  const KEYS=['time','rainfall','infiltration','runoff','discharge','sediment','detachment','deposition','surfaceWater','suspended','rainIntensity','infiltrationRate'];
+  const CUMULATIVE=['rainfall','infiltration','runoff','sediment','detachment','deposition'];
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+  const finite=x=>typeof x==='number'&&Number.isFinite(x);
+  function fail(message){throw new Error(message);}
+  function freeze(x){if(object(x)||Array.isArray(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
+  function notes(input){const out={};NOTE_KEYS.forEach(k=>out[k]=typeof input?.[k]==='string'?input[k].slice(0,3000):'');return out;}
+  function parameters(p){
+    if(!object(p)||!Object.keys(M.DEFAULTS).every(k=>Object.hasOwn(p,k))) fail('实验条件缺少必需字段');
+    const out=M.normalize(p),step={slope:1,rain:5,duration:5,cover:5};
+    if(Object.keys(step).some(k=>Math.abs(out[k]/step[k]-Math.round(out[k]/step[k]))>1e-9)) fail('参数不符合界面步长');
+    return out;
+  }
+  function uid(){return 'r-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));}
+  function hash(text){let a=2166136261,b=5381;for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b,33)^text.charCodeAt(i);}return (a>>>0).toString(36)+(b>>>0).toString(36);}
+  function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  function snapshot(raw,p,version){
+    if(!object(raw)||!object(raw.metadata)||!object(raw.totals)||!object(raw.balance)||!Array.isArray(raw.series)||raw.series.length<2||raw.series.length>10000) fail('结果快照不完整或时间序列过长');
+    if(!same(parameters(raw.params),p)||raw.metadata.version!==version) fail('快照条件或模型版本与记录不一致');
+    const meta=raw.metadata;
+    for(const k of ['dtSeconds','sampleSeconds','areaM2','horizontalLengthM','widthM']) if(!finite(meta[k])||meta[k]<=0) fail('快照计算配置无效');
+    if(meta.calibrated!==false||meta.kind!=='uncalibrated-teaching-model') fail('仅支持本实验室的未校准教学模型快照');
+    if(!finite(meta.simulationDurationMinutes)||!finite(meta.remainingSurfaceWaterMm)||!finite(meta.remainingSuspendedGm2)||typeof meta.recessionTruncated!=='boolean') fail('快照终止状态缺失');
+    if(!finite(meta.recessionMinutes)||meta.recessionMinutes<0||meta.recessionMinutes>60||meta.rainfallDurationMinutes!==p.duration) fail('快照时间配置无效');
+    let prev=null;
+    for(const s of raw.series){
+      if(!object(s)||KEYS.some(k=>!finite(s[k])||s[k]<-1e-8||s[k]>1e9)) fail('时间序列含缺失、非有限或越界数值');
+      if(prev&&(s.time<=prev.time||CUMULATIVE.some(k=>s[k]<prev[k]-1e-7))) fail('时间序列顺序或累计量不一致');
+      if(Math.abs(s.rainfall-s.infiltration-s.runoff-s.surfaceWater)>1e-5||Math.abs(s.detachment-s.deposition-s.sediment-s.suspended)>1e-5) fail('快照水沙收支不一致');
+      prev=s;
+    }
+    if(raw.series[0].time!==0||Math.abs(prev.time-p.duration-meta.recessionMinutes)>1e-6||Math.abs(prev.time-meta.simulationDurationMinutes)>1e-6) fail('快照时间范围不一致');
+    if(Math.abs(prev.rainfall-p.rain*p.duration/60)>1e-6) fail('快照总雨量与实验条件不一致');
+    if(KEYS.some(k=>!finite(raw.totals[k])||Math.abs(raw.totals[k]-prev[k])>1e-7)) fail('汇总结果与时间序列不一致');
+    for(const k of ['water','sediment','maxWaterError','maxSedimentError']) if(!finite(raw.balance[k])||Math.abs(raw.balance[k])>1e-5) fail('快照收支误差无效');
+    const t=raw.totals;
+    if(Math.abs(meta.remainingSurfaceWaterMm-t.surfaceWater)>1e-7||Math.abs(meta.remainingSuspendedGm2-t.suspended)>1e-7||meta.recessionTruncated!==(t.surfaceWater>1e-6||t.suspended>1e-6)) fail('快照剩余水沙标记不一致');
+    if(!finite(t.peakDischarge)||t.peakDischarge<0||t.peakDischarge+1e-7<Math.max(...raw.series.map(s=>s.discharge))) fail('峰值出流强度无效');
+    if(t.runoffStart!==null&&(!finite(t.runoffStart)||t.runoffStart<0||t.runoffStart>prev.time)) fail('产流时间无效');
+    if(Math.abs(meta.areaM2-meta.horizontalLengthM*meta.widthM)>1e-6||Math.abs(t.runoffLitres-t.runoff*meta.areaM2)>1e-5||Math.abs(t.sedimentGrams-t.sediment*meta.areaM2)>1e-5) fail('面积或总量换算不一致');
+    if(!finite(t.runoffLitres)||!finite(t.sedimentGrams)||!finite(t.runoffCoefficient)) fail('快照总量缺失');
+    return freeze(clone(raw));
+  }
+  function validate(item){
+    if(!object(item)||typeof item.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(item.id)) fail('记录标识无效');
+    if(typeof item.version!=='string'||!item.version||item.version.length>100) fail('记录模型版本无效');
+    if(typeof item.created!=='string'||!Number.isFinite(Date.parse(item.created))) fail('记录日期无效');
+    const p=parameters(item.params), out={id:item.id,label:String(item.label||'实验记录').slice(0,60),created:item.created,params:freeze(p),version:item.version,result:snapshot(item.result,p,item.version),notes:notes(item.notes)};
+    if(item.parentId) out.parentId=String(item.parentId).slice(0,120);
+    if(item.legacy) out.legacy=freeze(clone(item.legacy));
+    return out;
+  }
+  function create(p,label,note,parentId){
+    const params=parameters(p), result=M.simulate(params);
+    result.metadata.coefficients=clone(M.SOILS[params.soil]);
+    return validate({id:uid(),label:label||'自由实验',created:new Date().toISOString(),params,version:M.VERSION,result,notes:note,parentId});
+  }
+  function migrate(item,sourceVersion){
+    if(!object(item)) fail('旧记录格式无效');
+    const p=parameters(item.params);
+    const created=typeof item.created==='string'&&Number.isFinite(Date.parse(item.created))?item.created:'1970-01-01T00:00:00.000Z';
+    const identity={params:p,label:String(item.label||'旧实验').slice(0,60),created,version:item.version||sourceVersion||'未知'};
+    const out=create(p,identity.label,{});
+    out.id='legacy-'+hash(JSON.stringify(identity));
+    out.created=created;
+    out.legacy=freeze({sourceVersion:String(identity.version).slice(0,100),reconstructed:true,reason:'旧格式没有完整时间序列；本记录由旧参数按当前模型恢复，不代表旧版原始结果。',originalTotals:object(item.totals)?clone(item.totals):null,originalBalance:object(item.balance)?clone(item.balance):null});
+    return out;
+  }
+  function decode(data){
+    if(!object(data)||![2,3].includes(data.schema)||!Array.isArray(data.records)||data.records.length>MAX_RECORDS) fail('请导入本实验室的 JSON 备份，最多60条');
+    const list=data.records.map(x=>data.schema===3?validate(x):migrate(x,data.modelVersion||data.version));
+    if(data.schema===2){const seen=new Map();for(const r of list){const n=seen.get(r.id)||0;seen.set(r.id,n+1);if(n)r.id+='-'+n;}}
+    if(new Set(list.map(r=>r.id)).size!==list.length) fail('备份中有重复标识，请检查文件');
+    return {records:list,migrated:data.schema===2};
+  }
+  function merge(existing,incoming){
+    const index=new Map(existing.map(r=>[r.id,r])),fresh=[];let duplicates=0,conflicts=0;
+    for(const r of incoming){
+      const old=index.get(r.id);
+      if(old){
+        if(same(old,r)){duplicates++;continue;}
+        const preserved={...r,id:uid(),parentId:r.id,label:(r.label+'（导入副本）').slice(0,60)};
+        fresh.push(preserved);index.set(preserved.id,preserved);conflicts++;continue;
+      }
+      fresh.push(r);index.set(r.id,r);
+    }
+    if(existing.length+fresh.length>MAX_RECORDS) fail('合并后超过60条记录，请先备份并移除旧记录');
+    return {records:[...fresh,...existing],fresh,duplicates,conflicts};
+  }
+  function encode(records){return {schema:SCHEMA,appVersion:'0.3.0',exportedAt:new Date().toISOString(),notice:'完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
+  function delta(value,baseline){return {absolute:value-baseline,relative:Math.abs(baseline)<1e-12?null:(value-baseline)/baseline*100};}
+  function configuration(r){const m=r.result.metadata;return JSON.stringify([r.version,m.dtSeconds,m.sampleSeconds,m.recessionMinutes,m.areaM2,m.horizontalLengthM,m.widthM]);}
+  return Object.freeze({SCHEMA,MAX_RECORDS,NOTE_KEYS,notes,create,validate,decode,merge,encode,delta,configuration});
+});
+
+</script>
+<script>
+/* Browser-local snapshot database, with atomic multi-tab conflict protection. No cloud sync. */
+(function(root){
+  'use strict';
+  root.SoilStorage={async open(){
+    const localKey='geo-soil-lab-v3';let db,revision=0;
+    try{db=await new Promise((resolve,reject)=>{
+      let expired=false;
+      const request=indexedDB.open('geo-soil-lab-snapshots',1),timer=setTimeout(()=>{expired=true;reject(new Error('数据库超时'));},5000);
+      request.onupgradeneeded=()=>request.result.createObjectStore('state');
+      request.onsuccess=()=>{clearTimeout(timer);if(expired){request.result.close();return;}resolve(request.result);};
+      request.onerror=()=>{clearTimeout(timer);reject(request.error);};
+      request.onblocked=()=>{clearTimeout(timer);expired=true;reject(new Error('数据库占用'));};
+    });}catch(_){db=null;}
+    const conflict=()=>new Error('其他标签页已更新记录。请先导出本页 JSON，再刷新并合并导入，避免覆盖。');
+    if(!db){
+      localStorage.getItem(localKey);
+      return {name:'浏览器本地存储（容量有限，请只开一个标签页）',
+        read:async()=>{const raw=localStorage.getItem(localKey),data=raw?JSON.parse(raw):null;revision=data?.storageRevision||0;return data;},
+        write:async state=>{
+          const raw=localStorage.getItem(localKey),data=raw?JSON.parse(raw):null;
+          if((data?.storageRevision||0)!==revision)throw conflict();
+          localStorage.setItem(localKey,JSON.stringify({...state,storageRevision:revision+1}));revision++;
+        }};
+    }
+    db.onversionchange=()=>db.close();
+    return {name:'浏览器本地数据库',read:()=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('state','readonly'),request=tx.objectStore('state').get('workspace');let data;
+      request.onsuccess=()=>{data=request.result;};
+      tx.oncomplete=()=>{
+        revision=data?.storageRevision||0;
+        if(data){resolve(data);return;}
+        try{const raw=localStorage.getItem(localKey);resolve(raw?JSON.parse(raw):null);}catch(err){reject(err);}
+      };
+      tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);
+    }),write:state=>new Promise((resolve,reject)=>{
+      const tx=db.transaction('state','readwrite'),store=tx.objectStore('state'),request=store.get('workspace');let reason;
+      request.onsuccess=()=>{
+        if((request.result?.storageRevision||0)!==revision){reason=conflict();tx.abort();return;}
+        store.put({...state,storageRevision:revision+1},'workspace');
+      };
+      tx.oncomplete=()=>{revision++;resolve();};
+      tx.onabort=()=>reject(reason||tx.error||new Error('保存中断'));tx.onerror=()=>reject(tx.error);
+    })};
+  }};
+})(window);
+
+</script>
+<script>
+/* Browser-only UI. Computation and guidance live in separate, testable modules. */
+(() => {
+  'use strict';
+  const M = window.SoilModel, T = window.SoilTutor, R = window.SoilRecords;
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = (v, digits = 2) => Number(v).toLocaleString('zh-CN', {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  const colors = ['#56866a','#bd8653','#7196ab','#9a9d60','#ae7665','#6e8f8b','#ac985f','#7b8b55','#968793'];
+  const MAX_RECORDS = R.MAX_RECORDS;
+  let storage=null, saveQueue=Promise.resolve(), saveRevision=0, currentRecord=null, draftTimer;
+  let draft={question:'',prediction:''};
+  let records = [], selected = new Set(), current = null, currentIndex = 0, playing = false;
+  let page = 'lab', lastFrame = 0, playbackFloat = 0, toastTimer, detailRecord = null, serial = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function toast(text) { $('toast').textContent = text; $('toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 4000); }
+  if (!M || !T || !R) { toast('模型文件未能加载，请确认项目文件完整后重新打开。'); return; }
+  function params() {
+    return {soil: document.querySelector('input[name="soil"]:checked').value,
+      slope: +$('slope').value, rain: +$('rain').value, duration: +$('duration').value, cover: +$('cover').value};
+  }
+  function setParams(p) { document.querySelector('input[name="soil"][value="' + p.soil + '"]').checked = true; ['slope','rain','duration','cover'].forEach(k => $(k).value = p[k]); updateLabels(); }
+  function updateLabels() {
+    const p = params(), units = {slope:'°',rain:'mm/h',duration:'min',cover:'%'};
+    Object.keys(units).forEach(k => $(k+'-value').innerHTML = esc(p[k]) + ' <small>' + units[k] + '</small>');
+    $('rain-total').innerHTML = fmt(p.rain*p.duration/60,1) + ' <small>mm</small>';
+    $('soil-note').textContent = M.SOILS[p.soil].description;
+    $('cover-warning').hidden=p.cover<100;
+    if (!current) $('scene-soil').textContent = M.SOILS[p.soil].label + '预设';
+  }
+  function clearCurrent() {
+    current = null; currentRecord=null; renderNotebook(); currentIndex = playbackFloat = 0; playing = false;
+    $('play-pause').disabled = true; $('timeline').disabled = true; $('timeline').value = 0;
+    $('explain-result').disabled = true; $('run-status').textContent = '条件已更新'; $('run-status').classList.remove('running');
+    $('pending-note').textContent = '新条件尚未运行，已有结果保留在对照分析中。';
+    ['runoff','sediment','infiltration'].forEach(k => $('metric-'+k).textContent = '—');
+    $('elapsed').textContent = '0.0 min'; $('end-time').textContent = '—'; $('chart-label').textContent = '运行后生成 · 跟随回放进度';
+    $('tutor-insight').innerHTML = '<p>条件已更新。先作出新的预测，再运行实验。</p>';
+    updateLabels(); drawCharts(); drawLandscape(0);
+  }
+  function result(record) { return record.result; }
+  function storageStatus(text,bad){$('storage-status').textContent=text;$('storage-status').classList.toggle('warning',!!bad);}
+  function persist(){
+    const revision=++saveRevision;
+    if(!storage){storageStatus('本次仅保存在页面内，请导出 JSON 备份。',true);return Promise.resolve();}
+    const state=JSON.parse(JSON.stringify({...R.encode(records),draft}));
+    storageStatus('正在保存到当前浏览器……');
+    saveQueue=saveQueue.catch(()=>{}).then(()=>storage.write(state)).then(()=>{
+      if(revision===saveRevision)storageStatus('已保存到'+storage.name+' · 不自动跨设备同步');
+    }).catch(err=>{
+      if(err.message.includes('其他标签页')){storageStatus(err.message,true);toast(err.message);return;}
+      storageStatus('保存失败，页面中仍保留结果；请立即导出 JSON 备份。',true);
+      toast('本地保存失败，请导出 JSON；不要关闭当前页面。');
+    });
+    return saveQueue;
+  }
+  async function restore(){
+    try{
+      storage=await window.SoilStorage.open();
+      let data=await storage.read(),old=false;
+      if(!data){const raw=localStorage.getItem('geo-soil-lab-v2');if(raw){data=JSON.parse(raw);old=true;}}
+      if(data){
+        const decoded=R.decode(data);records=decoded.records;
+        draft={question:R.notes(data.draft).question,prediction:R.notes(data.draft).prediction};
+        if(old||decoded.migrated){await persist();toast('旧参数已恢复并标注来源；旧版数据未覆盖。');}
+        else storageStatus('已载入'+storage.name+'中的结果快照 · 不自动跨设备同步');
+      }else storageStatus('记录将保存在'+storage.name+' · 建议定期备份');
+    }catch(err){console.warn('本地记录恢复失败：'+err.message);storage=null;storageStatus('本地存储无法读取，原数据未覆盖；本次请导出 JSON 保存。',true);}
+    $('research-question').value=draft.question;$('prediction').value=draft.prediction;
+  }
+  function addRecord(p,label,note,parentId){
+    const r=R.create(p,label||'自由实验 '+(records.length+1),note||draft,parentId);
+    records.unshift(r);return r;
+  }
+  function renderNotebook(){
+    $('notebook-context').textContent=currentRecord?'正在记录：'+currentRecord.label:'运行或回放一条实验后，在这里填写解释。';
+    for(const k of ['observation','evidence','explanation','nextStep']){
+      $('note-'+k).disabled=!currentRecord;$('note-'+k).value=currentRecord?.notes[k]||'';
+    }
+    $('save-notes').disabled=!currentRecord;
+    $('saved-prediction').textContent=currentRecord?'实验前预测：'+(currentRecord.notes.prediction||'本组未填写'):'预测会随下一次运行保存。';
+    $('saved-question').textContent=currentRecord?'研究问题：'+(currentRecord.notes.question||'本组未填写'):'';
+  }
+  function saveNotes(){
+    if(!currentRecord)return;
+    for(const k of ['observation','evidence','explanation','nextStep'])currentRecord.notes[k]=$('note-'+k).value.slice(0,3000);
+    persist();renderRecords();toast('笔记已更新，本地保存状态见页面底部。');
+  }
+  function analyze(list){
+    if(new Set(list.map(R.configuration)).size>1)return {summary:'所选记录的模型版本或计算配置不同。可以比较数值，但不能把差异仅归因于实验条件。',observations:[],questions:['先按当前模型另存重算，再用同版本、同配置的记录设置对照。'],warnings:['保留原始结果；本次不生成跨版本的因果解释。']};
+    return T.analyze(list.map(result));
+  }
+  function attachResult(r, autoplay) {
+    currentRecord=r; renderNotebook(); current = result(r); currentIndex = playbackFloat = 0; playing = !!autoplay && !reduced;
+    setParams(current.params);
+    $('timeline').max = current.series.length-1; $('timeline').value=0; $('timeline').disabled=false;
+    $('play-pause').disabled=false; $('explain-result').disabled=false;
+    $('end-time').textContent = fmt(current.series.at(-1).time,0)+' min';
+    $('scene-soil').textContent = M.SOILS[current.params.soil].label+' · '+current.params.slope+'°';
+    $('pending-note').textContent='结果已加入记录；本地保存状态见页面底部。';
+    $('tutor-insight').innerHTML='<p>本场降雨持续 '+current.params.duration+' 分钟，随后继续计算 '+current.metadata.recessionMinutes+' 分钟退水。</p><p>观察曲线何时开始上升，再尝试解释变化。</p>';
+    if (!playing) currentIndex=playbackFloat=current.series.length-1;
+    updatePlayback();
+  }
+  function updatePlayback() {
+    if(!current) return;
+    currentIndex = Math.max(0,Math.min(current.series.length-1,Math.floor(playbackFloat)));
+    const s = current.series[currentIndex];
+    $('timeline').value = currentIndex; $('elapsed').textContent=fmt(s.time,1)+' min';
+    ['runoff','sediment','infiltration'].forEach(k => $('metric-'+k).textContent=fmt(s[k]));
+    $('play-pause').textContent = playing ? 'Ⅱ' : '▶';
+    $('play-pause').setAttribute('aria-label',playing?'暂停过程回放':'播放过程回放');
+    const end = currentIndex===current.series.length-1;
+    $('run-status').textContent = end ? '回放完成' : (s.time<current.params.duration?'降雨阶段':'退水阶段')+(playing?' · 回放中':' · 已暂停');
+    $('run-status').classList.toggle('running',playing);
+    $('chart-label').textContent='截至 '+fmt(s.time,1)+' min · '+(end?'含 '+current.metadata.recessionMinutes+' min退水':'过程回放');
+    drawCharts(); drawLandscape(0);
+  }
+  function runBatch(task) {
+    if(records.length+task.runs.length>MAX_RECORDS) {toast('最多保存60条记录，请先导出备份并删除不需要的记录。');return;}
+    try {
+      const taskNotes={...draft,question:task.question||$('question').value||draft.question};
+      const fresh = task.runs.map((p,i) => addRecord(p, task.title+' '+(i+1),taskNotes));
+      selected = new Set(fresh.map(r=>r.id)); persist(); attachResult(fresh[0],false); renderRecords(); showPage('compare');
+      toast('已完成 '+task.runs.length+' 组实验，勾选记录可继续比较。');
+    } catch(e) {toast('运行失败：'+e.message);}
+  }
+  function showPage(name) {
+    if(!['lab','compare','guide'].includes(name)) return;
+    page=name; document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+name));
+    document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===name));
+    if(name!=='lab') playing=false;
+    window.scrollTo({top:0,behavior:'instant'});
+    requestAnimationFrame(()=>{if(name==='compare') renderComparison(); if(name==='lab'){drawLandscape(0);updatePlayback();drawCharts();}});
+  }
+  function selectedRecords() {return records.filter(r=>selected.has(r.id)).reverse();}
+  function renderRecords() {
+    $('record-count').textContent=records.length; $('empty-records').hidden=!!records.length;
+    $('records-body').innerHTML=records.map(r=>{
+      const p=r.params, totals=result(r).totals;
+      return '<tr class="'+(selected.has(r.id)?'selected':'')+'"><td><input type="checkbox" data-select="'+esc(r.id)+'" '+(selected.has(r.id)?'checked':'')+' aria-label="选择'+esc(r.label)+'"></td><td><strong>'+esc(r.label)+'</strong><small>'+esc(r.legacy?'旧参数恢复 · '+r.version:r.version)+'</small><small>'+esc(new Date(r.created).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</small></td><td>'+M.SOILS[p.soil].label+'</td><td>'+p.slope+'</td><td>'+p.rain+'</td><td>'+p.duration+'</td><td>'+p.cover+'</td><td>'+fmt(totals.runoff)+'</td><td>'+fmt(totals.sediment)+'</td><td><button class="table-button" data-detail="'+esc(r.id)+'">详情</button><button class="table-button delete" data-delete="'+esc(r.id)+'" aria-label="删除'+esc(r.label)+'">移除</button></td></tr>';
+    }).join('');
+    renderComparison();
+  }
+  function guidanceHTML(analysis) {
+    return '<p>'+esc(analysis.summary)+'</p>'+analysis.warnings.map(s=>'<p class="warning">'+esc(s)+'</p>').join('')+
+      (analysis.observations.length?'<ul>'+analysis.observations.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+
+      (analysis.questions.length?'<p><b>继续追问</b></p><ul>'+analysis.questions.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'');
+  }
+  function renderComparison() {
+    const list = selectedRecords(); $('selection-label').textContent='已选择 '+list.length+' / 9 组 · 共 '+records.length+' 条记录';
+    $('export-all').disabled=!records.length; $('export-json').disabled=!records.length; $('export-report').disabled=!list.length;
+    $('comparison-insight').innerHTML=list.length?guidanceHTML(analyze(list)):'<p class="muted">选择至少两组记录，检查条件，再比较结果。</p>';
+    if(list.some(r=>result(r).metadata.recessionTruncated)) $('comparison-insight').innerHTML+='<p class="warning">部分实验在各自计算终点仍有地表水或悬移泥沙。这里比较的是截至计算结束的累计输出，并非无限时间后的最终输出；剩余量见记录详情。</p>';
+    $('export-selected').disabled=!list.length;
+    const baseline=$('compare-baseline').value;
+    $('compare-baseline').innerHTML=list.map((r,i)=>'<option value="'+esc(r.id)+'">组'+(i+1)+' · '+esc(r.label)+'</option>').join('');
+    if(list.some(r=>r.id===baseline))$('compare-baseline').value=baseline;
+    $('compare-baseline').disabled=!list.length;
+    if(page==='compare'){drawComparison(list);drawProcess(list);}
+    renderDifferences(list);
+  }
+  function openDetail(r) {
+    detailRecord=r; const a=result(r),t=a.totals,p=a.params;
+    $('record-dialog-title').textContent=r.label;
+    const rows=[['土壤预设',M.SOILS[p.soil].label],['坡度 / 雨强 / 历时 / 覆盖',p.slope+'° / '+p.rain+' mm/h / '+p.duration+' min / '+p.cover+'%'],['统计截至',fmt(a.series.at(-1).time,1)+' min（降雨后 '+a.metadata.recessionMinutes+' min）'],['降雨 / 入渗',fmt(t.rainfall)+' / '+fmt(t.infiltration)+' mm'],['坡底累计径流',fmt(t.runoff)+' mm（'+fmt(t.runoff*a.metadata.areaM2,1)+' L）'],['坡底输出泥沙',fmt(t.sediment)+' g/m²（'+fmt(t.sediment*a.metadata.areaM2,1)+' g）'],['坡面剥离 / 坡内沉积',fmt(t.detachment)+' / '+fmt(t.deposition)+' g/m²'],['开始产流',t.runoffStart===null?'本次未产流':fmt(t.runoffStart,2)+' min'],['峰值出流强度',fmt(t.peakDischarge,2)+' mm/h'],['剩余地表水 / 悬移存量',fmt(t.surfaceWater,4)+' mm / '+fmt(t.suspended,4)+' g/m²']];
+    $('record-detail').innerHTML='<div class="table-scroll"><table><tbody>'+rows.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>').join('')+'</tbody></table></div><div class="balance">水量收支残差 '+a.balance.water.toExponential(2)+' mm<br>泥沙收支残差 '+a.balance.sediment.toExponential(2)+' g/m²</div><p>模型版本：'+esc(r.version)+'。结果为教学模拟，参数未经实测校准。'+(a.metadata.recessionTruncated?'本组在计算结束时仍有剩余水沙，不能把累计输出当作无限时间后的最终总量。':'')+'</p>';
+    $('record-detail').innerHTML+='<p class="snapshot-origin">'+esc(r.legacy?r.legacy.reason:'完整结果快照：回放和导出均使用保存的数值，不自动重算。')+'</p>'+
+      (r.parentId?'<p>来源记录：'+esc(r.parentId)+'</p>':'')+
+      (r.legacy?.originalTotals?'<details><summary>旧备份原有汇总值（保留原文）</summary><pre>'+esc(JSON.stringify(r.legacy.originalTotals,null,2))+'</pre></details>':'')+
+      '<div class="note-readout">'+R.NOTE_KEYS.map((k,i)=>'<p><b>'+['研究问题','实验前预测','观察','证据','解释','下一步'][i]+'</b><br>'+esc(r.notes[k]||'未填写')+'</p>').join('')+'</div>';
+    $('record-label').value=r.label;
+    $('record-dialog').showModal();
+  }
+  function download(name,text,type) {
+    const url=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'})),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function csvCell(v) {let s=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+  function csv(rows){return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');}
+  function exportAll() {
+    if(!records.length)return;
+    const head=['记录','模型版本','创建时间','土壤','坡度_deg','雨强_mm_h','历时_min','覆盖_pct','截至_min','降雨_mm','入渗_mm','径流_mm','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2','水收支残差_mm','泥沙收支残差_g_m2'];
+    const rows=records.slice().reverse().map(r=>{const a=result(r),p=a.params,t=a.totals;return[r.label,r.version,r.created,M.SOILS[p.soil].label,p.slope,p.rain,p.duration,p.cover,a.series.at(-1).time,t.rainfall,t.infiltration,t.runoff,t.sediment,t.detachment,t.deposition,t.surfaceWater,t.suspended,a.balance.water,a.balance.sediment];});
+    download('水土流失_实验汇总.csv',csv([head,...rows]),'text/csv;charset=utf-8');
+  }
+  function exportSeries() {
+    if(!detailRecord)return;const a=result(detailRecord),keys=['time','rainfall','infiltration','runoff','discharge','sediment','detachment','deposition','surfaceWater','suspended'];
+    const header=['时间_min','降雨_mm','入渗_mm','径流_mm','出流强度_mm_h','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2'];
+    const p=a.params,meta=[detailRecord.label,detailRecord.version,detailRecord.created,M.SOILS[p.soil].label,p.slope,p.rain,p.duration,p.cover];
+    const metaHead=['记录','模型版本','创建时间','土壤','坡度_deg','雨强_mm_h','历时_min','覆盖_pct'];
+    download('水土流失_时间序列.csv',csv([[...metaHead,...header],...a.series.map(s=>[...meta,...keys.map(k=>s[k])])]),'text/csv;charset=utf-8');
+  }
+  function exportReport(){
+    const list=selectedRecords();if(!list.length)return;const analysis=analyze(list);
+    const lines=['# 水土流失虚拟实验记录','','说明：未校准教学模型。以下使用保存的结果快照，未重新计算。','','## 实验条件与结果','','|组别|模型版本|土壤|坡度°|雨强mm/h|历时min|覆盖%|径流mm|输出泥沙g/m²|峰值mm/h|截至min|','|---|---|---|---|---|---|---|---|---|---|---|'];
+    list.forEach((r,i)=>{const a=result(r),p=a.params,t=a.totals;lines.push('|'+[i+1,r.version.replace(/\|/g,'/'),M.SOILS[p.soil].label,p.slope,p.rain,p.duration,p.cover,fmt(t.runoff),fmt(t.sediment),fmt(t.peakDischarge),fmt(a.series.at(-1).time,1)].join('|')+'|');});
+    lines.push('','## 我的探究记录');
+    list.forEach((r,i)=>{
+      const a=result(r);lines.push('','### 组 '+(i+1)+' · '+r.label,'','记录ID：'+r.id,'创建时间：'+r.created,'模型版本：'+r.version,
+        '来源：'+(r.legacy?r.legacy.reason:'完整计算快照')+(r.parentId?'；来源记录 '+r.parentId:''),
+        '计算步长 '+a.metadata.dtSeconds+' s；采样 '+a.metadata.sampleSeconds+' s；退水 '+a.metadata.recessionMinutes+' min。',
+        '剩余地表水 '+fmt(a.totals.surfaceWater,4)+' mm；悬移泥沙 '+fmt(a.totals.suspended,4)+' g/m²。',
+        '水量收支残差 '+a.balance.water.toExponential(2)+' mm；泥沙收支残差 '+a.balance.sediment.toExponential(2)+' g/m²。');
+      R.NOTE_KEYS.forEach((k,j)=>lines.push('','**'+['研究问题','实验前预测与理由','我的观察','支持判断的数据','可能机制及待验证之处','下一轮实验'][j]+'**',r.notes[k]||'（未填写）'));
+    });
+    lines.push('','## 规则指导（不是大模型回答）','',analysis.summary,'',...analysis.observations.map(x=>'- '+x),'',...analysis.warnings.map(x=>'- 注意：'+x),'','## 模型边界','','参数为教学假设，未经实测校准。100%覆盖导致剥离为零是模型中的强简化，不能推断现实植被可以完全消除侵蚀。计算结束时可能仍有水沙存量，不代表无限时间后的最终输出。模型内的趋势不能代替真实观测证据。','','## 继续追问','',...analysis.questions.map(x=>'- '+x));
+    download('水土流失_实验报告.md',lines.join('\n'),'text/markdown;charset=utf-8');
+  }
+  function exportBackup(list,name){download(name,JSON.stringify(R.encode(list)), 'application/json');}
+  function canvasInfo(id){
+    const canvas=$(id),rect=canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return null;
+    const dpr=Math.min(window.devicePixelRatio||1,2),w=rect.width,h=rect.height;
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+    const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);return {c,w,h};
+  }
+  function path(c,points,fill,stroke){c.beginPath();points.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
+  function drawLandscape(clock) {
+    const inf=canvasInfo('landscape');if(!inf)return;const {c,w,h}=inf,p=current?current.params:params(),s=current?current.series[currentIndex]:null;
+    const gradient=c.createLinearGradient(0,0,0,h);gradient.addColorStop(0,'#e9f0e5');gradient.addColorStop(1,'#f4f4e6');c.fillStyle=gradient;c.fillRect(0,0,w,h);
+    c.fillStyle='#e2e9d7';c.beginPath();c.ellipse(w*.5,h*.79,w*.39,h*.055,-.06,0,Math.PI*2);c.fill();
+    const x1=w*.12,x2=w*.72,frontY=h*.53-p.slope/35*h*.19,endY=h*.66,dx=w*.10,dy=-h*.14,depth=h*.16;
+    const A=[x1,frontY],B=[x2,endY],D=[x1+dx,frontY+dy],C=[x2+dx,endY+dy];
+    const soilColors={sand:['#c9ab77','#dcc394','#b89a68'],loam:['#ad885c','#c09f73','#97724d'],clay:['#b87d60','#cb9b7c','#99674f']},sc=soilColors[p.soil];
+    path(c,[A,B,[B[0],B[1]+depth],[A[0],A[1]+depth]],sc[0]);
+    path(c,[B,C,[C[0],C[1]+depth],[B[0],B[1]+depth]],sc[2]);
+    path(c,[A,B,C,D],sc[1]);
+    for(let i=0;i<80;i++){const u=((i*73)%101)/101,v=((i*37)%103)/103,x=x1+(x2-x1)*u,y=frontY+(endY-frontY)*u+v*depth;c.fillStyle=i%3===0?'#75583e55':'#f0d9ad66';c.beginPath();c.arc(x,y,1+(i%2),0,7);c.fill();}
+    const turf='#7a9b55'; c.strokeStyle='#d6c29a66';c.lineWidth=.7;
+    for(let row=1;row<4;row++){const v=row/4;c.beginPath();c.moveTo(x1+dx*v,frontY+dy*v);c.lineTo(x2+dx*v,endY+dy*v);c.stroke();}
+    for(let i=0;i<70;i++){const u=((i*37+5)%100)/100,v=((i*29+11)%100)/100;
+      if(((i*43)%100)>=p.cover)continue;
+      const x=x1+(x2-x1)*u+dx*v,y=frontY+(endY-frontY)*u+dy*v,gh=7+(i%5)*1.6;
+      c.strokeStyle=turf;c.lineWidth=1.6;c.beginPath();c.moveTo(x-4,y-2);c.quadraticCurveTo(x-1,y-gh,x,y);c.quadraticCurveTo(x+1,y-gh-2,x+4,y-gh*.6);c.moveTo(x,y);c.lineTo(x-2,y-gh);c.stroke();
+    }
+    if(s&&s.surfaceWater>.001){path(c,[A,B,C,D],'rgba(94,156,175,'+Math.min(.4,.08+s.surfaceWater*.02)+')');}
+    const activeRain=s&&s.time<p.duration&&p.rain>0;
+    if(activeRain){c.strokeStyle='#80aabd99';c.lineWidth=1.1;for(let i=0;i<Math.round(p.rain*.48);i++){const x=w*.12+(((i*97)%503)/503)*w*.7,y=((i*41+(playing?clock*.11:0))%(h*.48))+h*.08;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+8);c.stroke();}}
+    if(s&&s.infiltration>0){c.strokeStyle='#648b96aa';c.lineWidth=1.2;for(let i=0;i<4;i++){const u=.15+i*.2,x=x1+(x2-x1)*u+dx*.5,y=frontY+(endY-frontY)*u+dy*.5+6;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+15);c.lineTo(x-3,y+11);c.moveTo(x,y+15);c.lineTo(x+3,y+11);c.stroke();}c.fillStyle='#5c7780';c.font='10px "Microsoft YaHei"';c.fillText('入渗',x1+14,frontY+depth+17);}
+    if(s&&s.discharge>.001){for(let i=0;i<8;i++){const u=(((i*.123)+(playing?clock*.00012:0))%1),v=.35+(i%3)*.18;
+      const x=x1+(x2-x1)*u+dx*v,y=frontY+(endY-frontY)*u+dy*v;
+      c.strokeStyle='#5a9caf';c.lineWidth=1.8;c.beginPath();c.moveTo(x,y);c.lineTo(x+9,y+(endY-frontY)*9/(x2-x1));c.stroke();
+      c.fillStyle='#9a7549';c.beginPath();c.arc(x+4,y+1,1.3,0,7);c.fill();}}
+    const bucketX=w*.84,bucketY=h*.66,bucketW=w*.09,bucketH=h*.16;
+    c.strokeStyle='#9bada0';c.lineWidth=1.3;c.fillStyle='#f7f8ef';c.beginPath();c.moveTo(bucketX,bucketY);c.lineTo(bucketX+bucketW,bucketY);c.lineTo(bucketX+bucketW*.84,bucketY+bucketH);c.lineTo(bucketX+bucketW*.16,bucketY+bucketH);c.closePath();c.fill();c.stroke();
+    if(s&&s.runoff>.001){const fill=Math.min(.85,s.runoff/Math.max(1,p.rain*p.duration/60)*.9);const top=bucketY+bucketH*(1-fill);
+      path(c,[[bucketX+bucketW*.15,top],[bucketX+bucketW*.85,top],[bucketX+bucketW*.82,bucketY+bucketH-2],[bucketX+bucketW*.18,bucketY+bucketH-2]],'#83afb49e');
+      if(s.sediment>0)c.fillStyle='#b18c63',c.fillRect(bucketX+bucketW*.2,bucketY+bucketH-5,bucketW*.6,3);}
+    if(s&&s.discharge>.001){c.strokeStyle='#80aabd';c.beginPath();c.moveTo(C[0],C[1]);c.quadraticCurveTo(bucketX+6,C[1]+8,bucketX+bucketW*.4,bucketY+12);c.stroke();}
+    c.font='9px "Microsoft YaHei"';c.fillStyle='#829077';c.textAlign='center';c.fillText('坡底收集',bucketX+bucketW*.5,bucketY+bucketH+16);c.textAlign='left';
+    c.setLineDash([3,4]);c.strokeStyle='#a9b29c';c.lineWidth=1;c.beginPath();c.moveTo(x1,frontY+depth+2);c.lineTo(x1+w*.13,frontY+depth+2);c.stroke();c.setLineDash([]);
+    c.fillStyle='#718567';c.fillText(p.slope+'°',x1+w*.06,frontY+depth+14);
+  }
+  function lineChart(id,key,color){
+    const inf=canvasInfo(id);if(!inf)return;const{c,w,h}=inf,L=32,R=8,top=14,bottom=23,pw=w-L-R,ph=h-top-bottom;
+    const series=current?current.series:null,maxX=series?series.at(-1).time:45,maxY=series?Math.max(.01,...series.map(s=>s[key]))*1.12:1;
+    c.font='8px "Microsoft YaHei"';c.textAlign='right';
+    for(let i=0;i<=3;i++){const y=top+ph-i/3*ph;c.strokeStyle='#e6ebdf';c.lineWidth=1;c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillStyle='#89967d';c.fillText(series?fmt(maxY*i/3,maxY<1?2:1):'—',L-5,y+3);}
+    c.textAlign='center';[0,.5,1].forEach(f=>c.fillText(Math.round(maxX*f)+(f===1?' min':''),L+pw*f,h-7));
+    if(!series){c.fillStyle='#9da98f';c.fillText('等待实验数据',L+pw/2,top+ph/2);return;}
+    const points=series.slice(0,currentIndex+1);c.strokeStyle=color;c.lineWidth=2;c.beginPath();points.forEach((s,i)=>{const x=L+s.time/maxX*pw,y=top+ph-s[key]/maxY*ph;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+    if(points.length){const last=points.at(-1);c.lineTo(L+last.time/maxX*pw,top+ph);c.lineTo(L,top+ph);c.closePath();c.fillStyle=color+'18';c.fill();}
+    const stopX=L+current.params.duration/maxX*pw;c.setLineDash([3,3]);c.strokeStyle='#b6bda9';c.lineWidth=1;c.beginPath();c.moveTo(stopX,top);c.lineTo(stopX,top+ph);c.stroke();c.setLineDash([]);c.textAlign='right';c.fillStyle='#939f86';c.fillText('雨停',stopX-3,top+7);
+  }
+  function drawCharts(){if(page!=='lab')return;lineChart('runoff-chart','runoff','#588da1');lineChart('sediment-chart','sediment','#c47e49');}
+  function drawComparison(list){
+    const inf=canvasInfo('comparison-chart');if(!inf)return;const {c,w,h}=inf,key=$('compare-measure').value,L=48,R=20,top=25,bottom=30,pw=w-L-R,ph=h-top-bottom;
+    const vals=list.map(r=>result(r).totals[key]),max=Math.max(1,...vals)*1.18;c.font='10px "Microsoft YaHei"';c.textAlign='right';
+    for(let i=0;i<=4;i++){const y=top+ph-i/4*ph;c.strokeStyle='#e9edde';c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillStyle='#89977d';c.fillText(fmt(max*i/4,1),L-8,y+3);}
+    if(!list.length){c.textAlign='center';c.fillStyle='#8e9b80';c.fillText('勾选实验记录后，比较图会显示在这里。',w/2,h/2);$('comparison-key').innerHTML='';return;}
+    const slot=pw/list.length,bw=Math.min(50,slot*.6);
+    vals.forEach((v,i)=>{const x=L+slot*(i+.5)-bw/2,bh=v/max*ph;c.fillStyle=colors[i];c.fillRect(x,top+ph-bh,bw,bh||1);c.textAlign='center';c.fillStyle='#617253';c.fillText(fmt(v,2),x+bw/2,top+ph-bh-8);c.fillStyle='#89977d';c.fillText('组 '+(i+1),x+bw/2,h-10);});
+    $('comparison-key').innerHTML=list.map((r,i)=>'<span style="--key-color:'+colors[i]+'">组'+(i+1)+' · '+esc(r.label)+'</span>').join('');
+  }
+  function drawProcess(list){
+    const inf=canvasInfo('process-chart');if(!inf)return;
+    const {c,w,h}=inf,key=$('process-measure').value,L=52,Rr=24,top=32,bottom=36,pw=w-L-Rr,ph=h-top-bottom;
+    const maxX=Math.max(1,...list.map(r=>result(r).series.at(-1).time));
+    let maxY=1;for(const r of list)for(const s of result(r).series)maxY=Math.max(maxY,s[key]);maxY*=1.12;
+    c.font='10px "Microsoft YaHei"';c.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y=top+ph-i*ph/4;c.strokeStyle='#e3e9dc';c.beginPath();c.moveTo(L,y);c.lineTo(w-Rr,y);c.stroke();
+      c.textAlign='right';c.fillStyle='#728369';c.fillText(fmt(maxY*i/4,1),L-8,y+3);
+      c.textAlign='center';c.fillText(fmt(maxX*i/4,1),L+pw*i/4,h-15);
+    }
+    c.textAlign='left';c.fillText(key==='discharge'?'出流强度 mm/h':key==='sediment'?'累计输出泥沙 g/m²':'累计径流 mm',L,16);
+    c.textAlign='right';c.fillText('时间 / min',w-Rr,16);
+    if(!list.length){c.textAlign='center';c.fillText('选择记录后，在同一时间轴上观察变化',w/2,h/2);$('process-key').innerHTML='';return;}
+    list.forEach((r,i)=>{
+      const a=result(r),rainX=L+a.params.duration/maxX*pw;
+      c.strokeStyle=colors[i]+'70';c.lineWidth=1;c.setLineDash([4,5]);c.beginPath();c.moveTo(rainX,top);c.lineTo(rainX,top+ph);c.stroke();c.setLineDash([]);
+      c.strokeStyle=colors[i];c.lineWidth=2;c.beginPath();
+      a.series.forEach((s,j)=>{const x=L+s.time/maxX*pw,y=top+ph-s[key]/maxY*ph;j?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+      const last=a.series.at(-1);c.fillStyle=colors[i];c.beginPath();c.arc(L+last.time/maxX*pw,top+ph-last[key]/maxY*ph,3,0,Math.PI*2);c.fill();
+    });
+    $('process-key').innerHTML=list.map((r,i)=>'<span style="--key-color:'+colors[i]+'">组'+(i+1)+' · '+esc(r.label)+'</span>').join('');
+  }
+  function renderDifferences(list){
+    const base=list.find(r=>r.id===$('compare-baseline').value)||list[0],key=$('compare-measure').value;
+    if(!base){$('difference-table').innerHTML='';$('process-key').innerHTML='';return;}
+    const unit=key==='sediment'?'g/m²':'mm',b=result(base).totals[key];
+    $('difference-table').innerHTML='<div class="table-scroll"><table><thead><tr><th>组别</th><th>与基准差值 '+unit+'</th><th>相对变化</th><th>开始产流 min</th><th>峰值出流 mm/h</th></tr></thead><tbody>'+list.map((r,i)=>{
+      const t=result(r).totals,d=R.delta(t[key],b);
+      return '<tr><td>组'+(i+1)+(r.id===base.id?'（基准）':'')+'</td><td>'+(d.absolute>0?'+':'')+fmt(d.absolute)+'</td><td>'+(d.relative===null?'基准为零，不计算百分比':(d.relative>0?'+':'')+fmt(d.relative,1)+'%')+'</td><td>'+(t.runoffStart===null?'未产流':fmt(t.runoffStart,2))+'</td><td>'+fmt(t.peakDischarge)+'</td></tr>';
+    }).join('')+'</tbody></table></div>';
+  }
+  function tick(time){
+    const dt=lastFrame?Math.min(time-lastFrame,100):0;lastFrame=time;
+    if(current&&playing&&page==='lab'){
+      playbackFloat+=dt/1000*(current.series.length-1)/18*+$('speed').value;
+      if(playbackFloat>=current.series.length-1){playbackFloat=current.series.length-1;playing=false;}
+      const next=Math.floor(playbackFloat);if(next!==currentIndex||!playing)updatePlayback();
+    }
+    if(page==='lab'&&playing)drawLandscape(time);
+    requestAnimationFrame(tick);
+  }
+  $('parameters').addEventListener('input',()=>{clearCurrent();});
+  $('parameters').addEventListener('submit',e=>{e.preventDefault();if(records.length>=MAX_RECORDS){toast('最多保存60条记录，请先导出并移除不需要的记录。');return;}
+    try{const r=addRecord(params());selected=new Set([r.id]);persist();attachResult(r,true);renderRecords();toast('计算完成；保存状态见页面底部。');}catch(err){toast(err.message);}
+  });
+  $('reset').addEventListener('click',()=>{setParams(M.DEFAULTS);clearCurrent();});
+  document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.page)));
+  document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.go)));
+  document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showPage('lab');});
+  $('play-pause').addEventListener('click',()=>{if(!current)return;if(currentIndex===current.series.length-1)playbackFloat=0;playing=!playing;updatePlayback();});
+  $('timeline').addEventListener('input',()=>{playing=false;playbackFloat=+$('timeline').value;updatePlayback();});
+  $('explain-result').addEventListener('click',()=>{if(!current)return;playing=false;playbackFloat=current.series.length-1;updatePlayback();$('tutor-insight').innerHTML=guidanceHTML(T.analyze([current]));});
+  $('question-form').addEventListener('submit',e=>{
+    e.preventDefault();const plan=T.plan($('question').value);
+    $('plan-response').innerHTML='<b>'+esc(plan.title)+'</b><p>'+esc(plan.message)+'</p>'+
+      (plan.matched?'<p>保持不变：'+plan.controls.map(esc).join('；')+'</p><button class="button primary" id="run-plan">运行这 '+plan.runs.length+' 组实验 →</button>':'');
+    if(plan.matched)$('run-plan').addEventListener('click',()=>runBatch(plan));
+  });
+  $('task-cards').innerHTML=T.TASKS.map((task,i)=>'<article class="task-card"><span class="task-number">EXPERIMENT / 0'+(i+1)+'</span><span class="task-count">'+task.runs.length+' 组对照</span><h3>'+esc(task.title)+'</h3><p>'+esc(task.description)+'</p><button class="button secondary" data-task="'+task.id+'">运行这组实验 ↗</button></article>').join('');
+  $('task-cards').addEventListener('click',e=>{const b=e.target.closest('[data-task]');if(b)runBatch(T.TASKS.find(t=>t.id===b.dataset.task));});
+  $('records-body').addEventListener('change',e=>{const id=e.target.dataset.select;if(!id)return;if(e.target.checked){if(selected.size>=9){e.target.checked=false;toast('一次最多比较9组实验。');return;}selected.add(id);}else selected.delete(id);renderRecords();});
+  $('records-body').addEventListener('click',e=>{const detail=e.target.closest('[data-detail]'),del=e.target.closest('[data-delete]');
+    if(detail)openDetail(records.find(r=>r.id===detail.dataset.detail));
+    if(del){const id=del.dataset.delete,r=records.find(r=>r.id===id);if(confirm('移除“'+r.label+'”这条浏览器记录？建议先导出备份。')){records=records.filter(x=>x.id!==id);selected.delete(id);if(currentRecord?.id===id)clearCurrent();persist();renderRecords();toast('已移除记录。');}}
+  });
+  $('select-recent').addEventListener('click',()=>{selected=new Set(records.slice(0,9).map(r=>r.id));renderRecords();});
+  $('clear-selection').addEventListener('click',()=>{selected.clear();renderRecords();});
+  $('compare-measure').addEventListener('change',renderComparison);
+  $('close-dialog').addEventListener('click',()=>$('record-dialog').close());
+  $('record-dialog').addEventListener('click',e=>{if(e.target===$('record-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+  $('replay-record').addEventListener('click',()=>{$('record-dialog').close();showPage('lab');attachResult(detailRecord,true);});
+  $('download-series').addEventListener('click',exportSeries);
+  $('export-all').addEventListener('click',exportAll);
+  $('export-report').addEventListener('click',exportReport);
+  $('export-json').addEventListener('click',()=>exportBackup(records,'水土流失_完整备份.json'));
+  $('export-selected').addEventListener('click',()=>exportBackup(selectedRecords(),'水土流失_所选实验.json'));
+  $('save-notes').addEventListener('click',saveNotes);
+  for(const id of ['research-question','prediction'])$(id).addEventListener('input',()=>{
+    draft={question:$('research-question').value,prediction:$('prediction').value};
+    clearTimeout(draftTimer);draftTimer=setTimeout(persist,350);
+  });
+  for(const k of ['observation','evidence','explanation','nextStep'])$('note-'+k).addEventListener('input',()=>{
+    if(!currentRecord)return;currentRecord.notes[k]=$('note-'+k).value.slice(0,3000);
+    clearTimeout(draftTimer);draftTimer=setTimeout(persist,350);
+  });
+  $('rename-record').addEventListener('click',()=>{
+    if(!detailRecord)return;detailRecord.label=$('record-label').value.trim().slice(0,60)||'实验记录';
+    $('record-dialog-title').textContent=detailRecord.label;persist();renderRecords();renderNotebook();toast('名称已更新。');
+  });
+  $('recompute-record').addEventListener('click',()=>{
+    if(!detailRecord)return;
+    if(records.length>=MAX_RECORDS){toast('最多60条，请先备份并移除旧记录。');return;}
+    const source=detailRecord,r=addRecord(source.params,source.label+'（重算）',{question:source.notes.question,prediction:source.notes.prediction},source.id);
+    selected=new Set([source.id,r.id]);persist();renderRecords();$('record-dialog').close();attachResult(r,false);showPage('compare');toast('已另存一条重算结果，原记录保持不变。');
+  });
+  $('process-measure').addEventListener('change',()=>drawProcess(selectedRecords()));
+  $('compare-baseline').addEventListener('change',()=>renderDifferences(selectedRecords()));
+  $('import-json').addEventListener('change',async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{
+      if(file.size>40*1024*1024)throw new Error('文件超过40MB上限');
+      const data=JSON.parse(await file.text()),decoded=R.decode(data);
+      if(!decoded.records.length)throw new Error('文件中没有记录');
+      const merged=R.merge(records,decoded.records);
+      records=merged.records;selected=new Set((merged.fresh.length?merged.fresh:decoded.records).slice(0,9).map(r=>r.id));
+      persist();renderRecords();
+      toast('新增 '+merged.fresh.length+' 条；跳过 '+merged.duplicates+' 条相同记录。'+(merged.conflicts?'同ID不同内容已另存副本。':'')+(decoded.migrated?'旧格式已标记为参数恢复。':'原始快照未重算。'));
+    }catch(err){toast('未导入：'+err.message);}finally{e.target.value='';}
+  });
+  window.addEventListener('resize',()=>{drawCharts();if(page==='lab')drawLandscape(0);if(page==='compare'){drawComparison(selectedRecords());drawProcess(selectedRecords());}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){playing=false;if(current)updatePlayback();}});
+  document.querySelector('main').inert=true;
+  restore().finally(()=>{
+    document.querySelector('main').inert=false;updateLabels();renderNotebook();renderRecords();drawCharts();drawLandscape(0);requestAnimationFrame(tick);
+  });
+})();
+
+</script>
+</body></html>
