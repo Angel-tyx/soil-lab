@@ -55,7 +55,7 @@
     if(!object(item)||typeof item.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(item.id)) fail('记录标识无效');
     if(typeof item.version!=='string'||!item.version||item.version.length>100) fail('记录模型版本无效');
     if(typeof item.created!=='string'||!Number.isFinite(Date.parse(item.created))) fail('记录日期无效');
-    const p=parameters(item.params), out={id:item.id,label:String(item.label||'实验记录').slice(0,60),created:item.created,params:freeze(p),version:item.version,result:snapshot(item.result,p,item.version),notes:notes(item.notes)};
+    const p=parameters(item.params), out={id:item.id,label:String(item.label||'实验记录').slice(0,60),created:item.created,params:freeze(p),version:item.version,result:snapshot(item.result,p,item.version),notes:notes(item.notes),group:typeof item.group==='string'?item.group.trim().slice(0,80):'',batchId:typeof item.batchId==='string'?item.batchId.slice(0,120):'',batchLabel:typeof item.batchLabel==='string'?item.batchLabel.slice(0,100):'',deletedAt:typeof item.deletedAt==='string'&&Number.isFinite(Date.parse(item.deletedAt))?item.deletedAt:null};
     if(item.parentId) out.parentId=String(item.parentId).slice(0,120);
     if(item.legacy) out.legacy=freeze(clone(item.legacy));
     return out;
@@ -97,7 +97,7 @@
     if(existing.length+fresh.length>MAX_RECORDS) fail('合并后超过60条记录，请先备份并移除旧记录');
     return {records:[...fresh,...existing],fresh,duplicates,conflicts};
   }
-  function encode(records){return {schema:SCHEMA,appVersion:'0.3.0',exportedAt:new Date().toISOString(),notice:'完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
+  function encode(records){return {schema:SCHEMA,appVersion:'0.4.0',exportedAt:new Date().toISOString(),notice:'完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
   function delta(value,baseline){return {absolute:value-baseline,relative:Math.abs(baseline)<1e-12?null:(value-baseline)/baseline*100};}
   function configuration(r){const m=r.result.metadata;return JSON.stringify([r.version,m.dtSeconds,m.sampleSeconds,m.recessionMinutes,m.areaM2,m.horizontalLengthM,m.widthM]);}
   return Object.freeze({SCHEMA,MAX_RECORDS,NOTE_KEYS,notes,create,validate,decode,merge,encode,delta,configuration});

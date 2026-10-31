@@ -59,11 +59,11 @@ test('all parameter corners produce importable full snapshots including zero run
     assert.equal(R.decode(R.encode([record])).records[0].result.totals.sediment,record.result.totals.sediment);
   }
 });
-test('standalone contains five valid embedded scripts and no required external asset',()=>{
+test('standalone contains six valid embedded scripts and no required external asset',()=>{
   const html=fs.readFileSync(require('node:path').join(__dirname,'../dist/standalone.html'),'utf8');
   assert.ok(!/<script[^>]*src=|<link[^>]*stylesheet/.test(html));
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length,5);
+  assert.equal(scripts.length,6);
   scripts.forEach(s=>assert.doesNotThrow(()=>new vm.Script(s[1])));
   assert.match(html,/旧参数恢复/);assert.match(html,/geo-soil-lab-snapshots/);
 });
