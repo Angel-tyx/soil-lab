@@ -108,7 +108,7 @@
     if(existing.length+fresh.length>MAX_RECORDS) fail('合并后超过60条记录，请先备份并移除旧记录');
     return {records:[...fresh,...existing],fresh,duplicates,conflicts};
   }
-  function encode(records){return {schema:SCHEMA,appVersion:'0.6.1',exportedAt:new Date().toISOString(),notice:'仅考虑坡面水蚀的完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
+  function encode(records){return {schema:SCHEMA,appVersion:'0.6.2',exportedAt:new Date().toISOString(),notice:'仅考虑坡面水蚀的完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
   function delta(value,baseline){return {absolute:value-baseline,relative:Math.abs(baseline)<1e-12?null:(value-baseline)/baseline*100};}
   function configuration(r){const m=r.result.metadata;return JSON.stringify([r.version,m.dtSeconds,m.sampleSeconds,m.recessionMinutes,m.areaM2,m.horizontalLengthM,m.widthM]);}
   return Object.freeze({SCHEMA,MAX_RECORDS,NOTE_KEYS,notes,create,validate,decode,merge,encode,delta,configuration});

@@ -7,6 +7,7 @@
   const fmt = (v, digits = 2) => Number(v).toLocaleString('zh-CN', {minimumFractionDigits: digits, maximumFractionDigits: digits});
   const disturbanceName=p=>p.disturbance?M.DISTURBANCES[p.disturbance].label:'旧版未设置';
   const practiceName=p=>p.practice?(p.practice==='none'?'无治理措施':M.PRACTICE_INFO[p.practice].group+' · '+M.PRACTICES[p.practice].label):'旧版未设置';
+  const sceneCaption=p=>[M.SOILS[p.soil].label,p.disturbance&&p.disturbance!=='none'?M.DISTURBANCES[p.disturbance].label:null,p.practice&&p.practice!=='none'?M.PRACTICES[p.practice].label:null].filter(Boolean).join(' · ')||'坡面预设';
   const colors = ['#56866a','#bd8653','#7196ab','#9a9d60','#ae7665','#6e8f8b','#ac985f','#7b8b55','#968793'];
   const MAX_RECORDS = R.MAX_RECORDS;
   let storage=null, saveQueue=Promise.resolve(), saveRevision=0, currentRecord=null, draftTimer;
@@ -38,7 +39,7 @@
     $('slope-warning').hidden=p.slope!==0;
     $('steep-warning').hidden=p.slope<=45;
     $('cover-warning').hidden=p.cover<100;
-    if (!current) $('scene-soil').textContent = M.SOILS[p.soil].label + '预设';
+    if (!current) $('scene-soil').textContent = sceneCaption(p);
   }
   function clearCurrent() {
     current = null; currentRecord=null; renderNotebook(); currentIndex = playbackFloat = 0; playing = false;
@@ -124,7 +125,7 @@
     $('timeline').max = current.series.length-1; $('timeline').value=0; $('timeline').disabled=false;
     $('play-pause').disabled=false; $('explain-result').disabled=false;
     $('end-time').textContent = fmt(current.series.at(-1).time,0)+' min';
-    $('scene-soil').textContent = M.SOILS[current.params.soil].label+' · '+(current.params.practice?M.PRACTICES[current.params.practice].label:'旧版结果');
+    $('scene-soil').textContent = sceneCaption(current.params);
     $('pending-note').textContent='结果已加入记录；本地保存状态见页面底部。';
     $('tutor-insight').innerHTML='<p>本场降雨持续 '+current.params.duration+' 分钟，随后继续计算 '+current.metadata.recessionMinutes+' 分钟退水。</p><p>观察曲线何时开始上升，再尝试解释变化。</p>'+
       (current.metadata.version!==M.VERSION?'<p>这是旧模型的原始快照，当前新增的坡长、扰动和治理措施没有参与这条记录的计算。</p>':'');
@@ -365,9 +366,28 @@
       c.fillStyle='rgba(255,230,178,.23)';c.beginPath();c.ellipse(pt[0]-rx*.3,pt[1]-ry*.55,rx*.45,ry*.35,.13,0,Math.PI*2);c.fill();
     }
     if(p.disturbance&&p.disturbance!=='none'){
-      const marks=p.disturbance==='heavy'?26:12;
-      c.strokeStyle='rgba(100,70,48,.47)';c.lineWidth=1.4*scale;
-      for(let i=0;i<marks;i++){const pt=topAt(.06+((i*29)%37)/40,.12+((i*19)%31)/40);c.beginPath();c.moveTo(pt[0]-3*scale,pt[1]);c.lineTo(pt[0]+4*scale,pt[1]+2*scale);c.stroke();}
+      const heavy=p.disturbance==='heavy',patches=heavy?9:4;
+      c.save();c.beginPath();c.moveTo(...A);c.lineTo(...B);c.lineTo(...C);c.lineTo(...D);c.closePath();c.clip();
+      for(let i=0;i<patches;i++){
+        const u=.11+((i*43+7)%73)/92,v=.1+((i*29+13)%73)/89,pt=topAt(u,v);
+        const rx=(heavy?15:10)+(i%3)*2.7,ry=(heavy?6:4)+(i%2)*1.3;
+        const compacted=c.createRadialGradient(pt[0],pt[1],1,pt[0],pt[1],rx*scale);
+        compacted.addColorStop(0,heavy?'rgba(91,61,42,.3)':'rgba(103,73,48,.2)');
+        compacted.addColorStop(1,'rgba(91,61,42,0)');
+        c.fillStyle=compacted;c.beginPath();c.ellipse(pt[0],pt[1],rx*1.6*scale,ry*1.4*scale,(i%3-1)*.12,0,Math.PI*2);c.fill();
+        for(let j=0;j<(heavy?3:2);j++){
+          const x=pt[0]+((j*7+i*3)%13-6)*scale,y=pt[1]+((j*3+i)%5-2)*scale;
+          c.fillStyle='rgba(98,70,45,.34)';c.beginPath();c.ellipse(x,y,(1.6+j*.5)*scale,(.65+j*.2)*scale,.2,0,Math.PI*2);c.fill();
+          c.strokeStyle='rgba(244,213,161,.28)';c.lineWidth=.8*scale;
+          c.beginPath();c.moveTo(x-2*scale,y-1*scale);c.lineTo(x+1*scale,y-1.5*scale);c.stroke();
+        }
+        if(heavy&&i%2===0){
+          c.strokeStyle='rgba(72,49,34,.34)';c.lineWidth=.9*scale;
+          c.beginPath();c.moveTo(pt[0]-4*scale,pt[1]);c.lineTo(pt[0]-1*scale,pt[1]+1.8*scale);
+          c.lineTo(pt[0]+2*scale,pt[1]+.5*scale);c.lineTo(pt[0]+5*scale,pt[1]+2.6*scale);c.stroke();
+        }
+      }
+      c.restore();
     }
     if(p.practice==='contour'||p.practice==='terrace'){
       for(const u of [.27,.53,.79]){
@@ -481,26 +501,46 @@
       c.strokeStyle='rgba(145,171,150,.72)';c.lineWidth=(2+Math.min(2,s.discharge/45))*scale;
       c.beginPath();c.moveTo(B[0]+4*scale,B[1]+1*scale);c.lineTo(C[0]+4*scale,C[1]+1*scale);c.stroke();
     }
-    const boxX=B[0]+8*scale,boxY=B[1]+7*scale,boxW=w*(compact?.07:.063),boxH=h*.125;
-    const glass=c.createLinearGradient(boxX,boxY,boxX+boxW,boxY+boxH);
-    glass.addColorStop(0,'rgba(243,251,241,.78)');glass.addColorStop(1,'rgba(166,199,188,.7)');
-    path(c,[[boxX,boxY],[boxX+boxW,boxY+4*scale],
-      [boxX+boxW-4*scale,boxY+boxH],[boxX+2*scale,boxY+boxH-4*scale]],glass);
+    const boxX=B[0]+6*scale,boxY=B[1]+8*scale,boxW=w*(compact?.085:.078),boxH=h*.14;
+    const shift=[13*scale,-8*scale];
+    const F0=[boxX,boxY],F1=[boxX+boxW,boxY+4*scale];
+    const F2=[boxX+boxW-4*scale,boxY+boxH],F3=[boxX+2*scale,boxY+boxH-4*scale];
+    const back=pt=>[pt[0]+shift[0],pt[1]+shift[1]];
+    const R0=back(F0),R1=back(F1),R2=back(F2);
+    c.fillStyle='rgba(44,70,64,.15)';c.beginPath();c.ellipse(boxX+boxW*.68,boxY+boxH+4*scale,boxW*.76,4*scale,0,0,Math.PI*2);c.fill();
+    const sideGlass=c.createLinearGradient(F1[0],F1[1],R2[0],R2[1]);
+    sideGlass.addColorStop(0,'rgba(190,220,207,.83)');sideGlass.addColorStop(1,'rgba(76,130,116,.74)');
+    path(c,[F1,R1,R2,F2],sideGlass);
+    const frontGlass=c.createLinearGradient(F0[0],F0[1],F2[0],F2[1]);
+    frontGlass.addColorStop(0,'rgba(247,252,242,.86)');frontGlass.addColorStop(1,'rgba(179,210,196,.63)');
+    path(c,[F0,F1,F2,F3],frontGlass);
     if(s&&s.runoff>.001){
-      const fill=Math.min(.79,s.runoff/Math.max(1,p.rain*p.duration/60)*.95),waterY=boxY+boxH*(1-fill);
-      const water=c.createLinearGradient(0,waterY,0,boxY+boxH);
-      water.addColorStop(0,'rgba(123,162,146,.78)');water.addColorStop(1,'rgba(65,119,110,.9)');
-      path(c,[[boxX+2*scale,waterY],[boxX+boxW-3*scale,waterY+2*scale],
-        [boxX+boxW-5*scale,boxY+boxH-2*scale],[boxX+3*scale,boxY+boxH-5*scale]],water);
-      if(s.sediment>.001){c.fillStyle='rgba(151,107,73,.82)';c.fillRect(boxX+4*scale,boxY+boxH-6*scale,boxW-10*scale,3*scale);}
+      const fill=Math.min(.79,Math.sqrt(s.runoff/Math.max(1,p.rain*p.duration/60))*.9);
+      const frontLevel=boxY+boxH*(1-fill),rightLevel=frontLevel+3*scale;
+      const water=c.createLinearGradient(0,frontLevel,0,boxY+boxH);
+      water.addColorStop(0,'rgba(133,174,156,.72)');water.addColorStop(1,'rgba(61,121,111,.9)');
+      path(c,[[boxX+2*scale,frontLevel],[boxX+boxW-2*scale,rightLevel],
+        [F2[0]-2*scale,F2[1]-2*scale],[F3[0]+2*scale,F3[1]-2*scale]],water);
+      path(c,[[boxX+boxW-2*scale,rightLevel],back([boxX+boxW-2*scale,rightLevel]),
+        [R2[0]-2*scale,R2[1]-2*scale],[F2[0]-2*scale,F2[1]-2*scale]],'rgba(72,133,120,.56)');
+      path(c,[[boxX+2*scale,frontLevel],[boxX+boxW-2*scale,rightLevel],
+        back([boxX+boxW-2*scale,rightLevel]),back([boxX+2*scale,frontLevel])],'rgba(204,230,204,.26)');
+      if(s.sediment>.001){
+        path(c,[[F3[0]+2*scale,F3[1]-3*scale],[F2[0]-2*scale,F2[1]-3*scale],
+          [F2[0]-2*scale,F2[1]-1*scale],[F3[0]+2*scale,F3[1]-1*scale]],'rgba(151,107,73,.83)');
+      }
     }
-    c.strokeStyle='rgba(68,99,94,.9)';c.lineWidth=1.6*scale;
-    c.beginPath();c.moveTo(boxX,boxY);c.lineTo(boxX+2*scale,boxY+boxH-4*scale);
-    c.lineTo(boxX+boxW-4*scale,boxY+boxH);c.lineTo(boxX+boxW,boxY+4*scale);c.stroke();
-    c.strokeStyle='rgba(243,250,238,.76)';c.lineWidth=1.6*scale;c.beginPath();c.moveTo(boxX+5*scale,boxY+6*scale);c.lineTo(boxX+6*scale,boxY+boxH*.73);c.stroke();
-    c.strokeStyle='rgba(69,102,95,.8)';c.lineWidth=1.2*scale;c.beginPath();c.moveTo(boxX,boxY);c.lineTo(boxX+boxW,boxY+4*scale);c.stroke();
+    path(c,[F0,F1,R1,R0],'rgba(80,111,100,.77)');
+    path(c,[[F0[0]+3*scale,F0[1]+1*scale],[F1[0]-3*scale,F1[1]+1*scale],
+      [R1[0]-3*scale,R1[1]+2*scale],[R0[0]+3*scale,R0[1]+2*scale]],'rgba(48,78,70,.76)');
+    c.strokeStyle='rgba(66,98,89,.95)';c.lineWidth=1.6*scale;
+    c.beginPath();c.moveTo(...F0);c.lineTo(...F3);c.lineTo(...F2);c.lineTo(...F1);c.lineTo(...R1);c.lineTo(...R2);c.lineTo(...F2);c.stroke();
+    c.strokeStyle='rgba(243,250,237,.82)';c.lineWidth=1.6*scale;
+    c.beginPath();c.moveTo(boxX+5*scale,boxY+7*scale);c.lineTo(boxX+6*scale,boxY+boxH*.72);c.stroke();
+    c.strokeStyle='rgba(221,239,220,.65)';c.lineWidth=1*scale;
+    c.beginPath();c.moveTo(...F0);c.lineTo(...R0);c.lineTo(...R1);c.stroke();
     c.font=(compact?8:10)*scale+'px "Microsoft YaHei", sans-serif';c.fillStyle='#607a76';
-    c.fillText('坡底集水盒',boxX+boxW+7*scale,boxY+boxH*.85);
+    c.fillText('坡底集水盒',R1[0]+5*scale,boxY+boxH*.88);
     c.setLineDash([3*scale,4*scale]);c.strokeStyle='rgba(77,102,87,.62)';c.lineWidth=1*scale;
     c.beginPath();c.moveTo(x1,frontY+depth+4*scale);c.lineTo(x1+w*.12,frontY+depth+4*scale);c.stroke();c.setLineDash([]);
     c.fillStyle='#617966';c.fillText(p.slope+'°',x1+w*.055,frontY+depth+17*scale);
@@ -617,7 +657,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.6.1.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.6.2.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });
