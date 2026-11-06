@@ -145,14 +145,14 @@ test('management and disturbance scenarios preserve balances and show explicit m
   const base=model.simulate({}),heavy=model.simulate({disturbance:'heavy'});
   assert.ok(heavy.totals.runoff>base.totals.runoff);
   assert.ok(heavy.totals.sediment>base.totals.sediment);
-  for(const practice of ['contour','terrace','buffer']){
+  for(const practice of ['buffer','revegetation','contour','conservation','terrace','fishpit']){
     const run=model.simulate({practice});
     assert.ok(run.totals.sediment<base.totals.sediment,practice);
     assert.ok(run.totals.runoff<base.totals.runoff,practice);
     checkConservation(run);
   }
   for(const disturbance of ['none','light','heavy'])
-    for(const practice of ['none','contour','terrace','buffer'])
+    for(const practice of Object.keys(model.PRACTICES))
       for(const slope of [0,60])checkConservation(model.simulate({disturbance,practice,slope,rain:120,cover:0,duration:90}));
 });
 

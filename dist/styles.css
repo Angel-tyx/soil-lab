@@ -46,6 +46,8 @@
 .select-field{margin-bottom:17px}.select-field label{display:block;font-weight:600;font-size:11px;margin-bottom:7px}
 .select-field select{width:100%;border:1px solid #d9e3d5;border-radius:9px;background:#f8faf4;color:#344f3f;padding:9px 11px;font-size:11px}
 .select-field .field-note{margin-top:5px}
+.practice-detail{display:grid;gap:5px;margin-top:8px;padding:10px 11px;border:1px solid #dce5d6;border-radius:9px;background:#f7f9f1;color:#61735f;font-size:10px;line-height:1.55}
+.practice-detail strong{color:#365942;font-size:10px}.practice-detail small{color:#7b8978;font-size:9px}
 .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .metric strong{font-size:23px}
 .scenario-impact{margin:0 0 16px;padding-bottom:11px}

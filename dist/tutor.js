@@ -6,7 +6,7 @@
   const BASE = { soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30, disturbance:'none', practice:'none' };
   const SOIL_NAMES = { sand: '砂土', loam: '壤土', clay: '黏土' };
   const DISTURBANCE_NAMES={none:'无额外扰动',light:'轻度扰动',heavy:'重度扰动'};
-  const PRACTICE_NAMES={none:'无治理措施',contour:'等高耕作',terrace:'梯田',buffer:'坡脚植被缓冲带'};
+  const PRACTICE_NAMES={none:'无治理措施',buffer:'坡脚植被缓冲带',revegetation:'退耕还林还草',contour:'等高耕作',conservation:'保护性耕作',terrace:'梯田',fishpit:'鱼鳞坑'};
   const LABELS = { soil: '土壤预设', slope: '坡度', rain: '雨强', duration: '降雨历时', cover: '植被覆盖率', disturbance:'人为扰动',practice:'治理措施' };
   const KEYS = Object.keys(BASE);
   const TASKS = [
@@ -28,9 +28,9 @@
       runs: [30, 60, 90].flatMap(rain => ['sand', 'loam', 'clay'].map(soil => ({ ...BASE, soil, rain }))) },
     { id:'practice',title:'治理措施成效对照',
       question:'相同土壤、降雨、坡度和人为扰动下，不同治理措施会怎样改变径流与泥沙输出？',
-      description:'无措施、等高耕作、梯田、坡脚植被缓冲带4组对照；比较输出，也检查坡面剥离。',
+      description:'无措施加生物、管理、工程各两项，共7组对照；比较径流、泥沙和坡面剥离。',
       variable:'治理措施',controls:['壤土预设','坡度15°','雨强60 mm/h','历时30 min','覆盖率30%','无额外扰动'],
-      levels:['none','contour','terrace','buffer'],runs:['none','contour','terrace','buffer'].map(practice=>({...BASE,practice})) },
+      levels:['none','buffer','revegetation','contour','conservation','terrace','fishpit'],runs:['none','buffer','revegetation','contour','conservation','terrace','fishpit'].map(practice=>({...BASE,practice})) },
     { id:'disturbance',title:'人为扰动影响对照',
       question:'保持其他条件一致，轻度和重度地表扰动会怎样影响径流与泥沙输出？',
       description:'无额外扰动、轻度、重度3组对照；扰动是组合预设，不代表具体工程强度。',
@@ -45,7 +45,7 @@
     const coverage = /植被|覆盖|草地|cover/i.test(focus);
     const slope = /坡度|陡坡|坡面陡|斜坡|倾斜|slope/i.test(focus);
     const soilRain = /土壤|砂土|沙土|壤土|黏土|粘土|颗粒|雨|soil|rain/i.test(focus);
-    const practice=/治理|措施|梯田|等高耕|缓冲带|保土|practice/i.test(focus);
+    const practice=/治理|措施|梯田|等高耕|缓冲带|保土|退耕|还林|还草|保护性耕作|鱼鳞坑|practice/i.test(focus);
     const disturbance=/人为|扰动|开垦|施工|踩踏|放牧|坡耕|修路|砍伐|滥伐|disturbance/i.test(focus);
     if ([coverage, slope, soilRain, practice, disturbance].filter(Boolean).length !== 1) {
       return { matched: false, title: '请选择一个实验方向', runs: [], controls: [],
@@ -117,7 +117,7 @@
         output.questions.push('哪些差异可能同时涉及入渗、剥离和沉降？请结合模型说明，提出下一步验证办法。');
       } else if (changed.length === 1) {
         const variable = changed[0];
-        const order=variable==='soil'?['sand','loam','clay']:variable==='disturbance'?['none','light','heavy']:variable==='practice'?['none','contour','terrace','buffer']:null;
+        const order=variable==='soil'?['sand','loam','clay']:variable==='disturbance'?['none','light','heavy']:variable==='practice'?['none','buffer','revegetation','contour','conservation','terrace','fishpit']:null;
         const ordered = unique.slice().sort((a, b) => order
           ? order.indexOf(a.params[variable]??BASE[variable])-order.indexOf(b.params[variable]??BASE[variable])
           : a.params[variable] - b.params[variable]);
@@ -147,6 +147,6 @@
     output.warnings.push('以上解释来自预设规则和本次计算数据，未调用大语言模型。数值采用未校准教学模型，不代表真实地区的预测结果。');
     return output;
   }
-  return { VERSION: '0.3.0-rules', MODE: 'rules', TASKS, plan, analyze };
+  return { VERSION: '0.4.0-rules', MODE: 'rules', TASKS, plan, analyze };
 }));
 

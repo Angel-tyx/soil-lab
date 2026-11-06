@@ -1,6 +1,6 @@
 # 水土流失教学模型与参数说明
 
-## 当前版本：0.3.0-teaching（应用 v0.5.1）
+## 当前版本：0.4.0-teaching（应用 v0.6.0）
 
 本版在原有集总水沙守恒模型上加入派生坡长、人为地表扰动和治理措施。**模型仅考虑坡面水蚀**；风蚀、重力侵蚀和沟蚀没有被计算，页面中的泥沙输出不是全部水土流失量。模型没有实测校准；下列倍率均是**教学演示假设**，不能把模拟百分比当作真实地区或工程的预期效果。
 
@@ -17,18 +17,23 @@
 | 轻度扰动 | 0.85 | 1.15 | 1.20 |
 | 重度扰动 | 0.65 | 1.35 | 1.55 |
 
-| 治理措施 | 入渗能力 | 出流系数 | 雨滴剥离 | 水流剥离 | 沉降速率 |
-|---|---:|---:|---:|---:|---:|
-| 无治理措施 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
-| 等高耕作 | 1.08 | 0.78 | 0.96 | 0.68 | 1.12 |
-| 梯田 | 1.15 | 0.58 | 0.95 | 0.48 | 1.30 |
-| 坡脚植被缓冲带 | 1.05 | 0.88 | 1.00 | 0.90 | 1.90 |
+| 类别 | 治理措施 | 入渗能力 | 出流系数 | 雨滴剥离 | 水流剥离 | 沉降速率 |
+|---|---|---:|---:|---:|---:|---:|
+| 基准 | 无治理措施 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| 生物 | 坡脚植被缓冲带 | 1.05 | 0.88 | 1.00 | 0.90 | 1.90 |
+| 生物 | 退耕还林还草 | 1.16 | 0.76 | 0.72 | 0.74 | 1.30 |
+| 管理 | 等高耕作 | 1.08 | 0.78 | 0.96 | 0.68 | 1.12 |
+| 管理 | 保护性耕作 | 1.10 | 0.84 | 0.80 | 0.82 | 1.10 |
+| 工程 | 梯田 | 1.15 | 0.58 | 0.95 | 0.48 | 1.30 |
+| 工程 | 鱼鳞坑 | 1.14 | 0.68 | 0.98 | 0.62 | 1.38 |
+
+上述措施单选，用于同条件对照；不模拟措施叠加。退耕还林还草与保护性耕作往往改变实际覆盖率，本界面把覆盖率作为独立滑块，措施倍率仅表示未由该滑块表达的附加作用。教学上可分别调整两者，但这种拆分不代表实地机制独立，也不可把两个效果简单相加。鱼鳞坑不模拟坑容耗尽或溢流，梯田不模拟结构稳定性。
 
 例如 `水流剥离率 = 原有水流剥离率 × 坡长系数 × 扰动水流倍率 × 措施水流倍率`。这些倍率只是为了开展控制变量与机制辨析。现实中措施效果受坡形、土壤、降雨、施工与维护影响；本模型没有给出通用成效。
 
 三类土壤预设同时改变初始及最终入渗能力、雨滴/水流剥离系数、临界剪切代理量与沉降速率。界面逐项展示这些值。比较土壤预设时不能只归因于粒径。
 
-参考过程依据：[NRCS雨滴击溅与坡面水流手册](https://directives.nrcs.usda.gov/sites/default/files2/1712930328/33930.pdf)、[EPA的RUSLE坡长与坡度因子说明](https://archive.epa.gov/esd/land-sci/little_miami/web/html/lm_md_ruslels_bfrm.html)、[NRCS等高缓冲带](https://www.nrcs.usda.gov/conservation-basics/land/forests/agroforestry-systems/contour-buffer-strips)。上述资料支持过程方向，不支持本项目倍率取值。
+参考过程依据：[NRCS雨滴击溅与坡面水流手册](https://directives.nrcs.usda.gov/sites/default/files2/1712930328/33930.pdf)、[EPA的RUSLE坡长与坡度因子说明](https://archive.epa.gov/esd/land-sci/little_miami/web/html/lm_md_ruslels_bfrm.html)、[NRCS等高缓冲带](https://www.nrcs.usda.gov/conservation-basics/land/forests/agroforestry-systems/contour-buffer-strips)、[NRCS等高耕作技术标准](https://www.nrcs.usda.gov/resources/guides-and-instructions/contour-farming-ac-330-conservation-practice-standard)、[NRCS梯田技术标准](https://www.nrcs.usda.gov/sites/default/files/2022-12/600-NHCP-CPS-Terrace-2022.pdf)、[美国林务局鱼鳞坑研究](https://research.fs.usda.gov/treesearch/58457)、[NRCS覆盖作物说明](https://www.nrcs.usda.gov/conservation-basics/soil/soil-health/cover-crops-for-soil-health)。上述资料支持措施类型与过程方向，不支持本项目倍率取值。
 
 记录中的模型版本与完整快照一同保存。旧版0.2记录不被重新计算；“按当前模型另存重算”会产生独立新记录。不同版本不作单因素因果解释。
 

@@ -11,7 +11,7 @@
     return records.filter(r=>!!r.deletedAt===trash&&(group===null||r.group===group)&&(!batch||r.batchId===batch)&&
       (!q||[r.label,r.group,r.batchLabel,r.notes.question,r.version,{sand:'砂土',loam:'壤土',clay:'黏土'}[r.params.soil],
         {none:'无额外扰动',light:'轻度扰动',heavy:'重度扰动'}[r.params.disturbance],
-        {none:'无治理措施',contour:'等高耕作',terrace:'梯田',buffer:'坡脚植被缓冲带'}[r.params.practice]].join(' ').toLocaleLowerCase().includes(q)));
+        {none:'无治理措施',buffer:'坡脚植被缓冲带',revegetation:'退耕还林还草',contour:'等高耕作',conservation:'保护性耕作',terrace:'梯田',fishpit:'鱼鳞坑'}[r.params.practice]].join(' ').toLocaleLowerCase().includes(q)));
   }
   function moveToTrash(records,ids,now=new Date().toISOString()){
     const set=new Set(ids);

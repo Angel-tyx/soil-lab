@@ -6,7 +6,7 @@
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = (v, digits = 2) => Number(v).toLocaleString('zh-CN', {minimumFractionDigits: digits, maximumFractionDigits: digits});
   const disturbanceName=p=>p.disturbance?M.DISTURBANCES[p.disturbance].label:'旧版未设置';
-  const practiceName=p=>p.practice?M.PRACTICES[p.practice].label:'旧版未设置';
+  const practiceName=p=>p.practice?(p.practice==='none'?'无治理措施':M.PRACTICE_INFO[p.practice].group+' · '+M.PRACTICES[p.practice].label):'旧版未设置';
   const colors = ['#56866a','#bd8653','#7196ab','#9a9d60','#ae7665','#6e8f8b','#ac985f','#7b8b55','#968793'];
   const MAX_RECORDS = R.MAX_RECORDS;
   let storage=null, saveQueue=Promise.resolve(), saveRevision=0, currentRecord=null, draftTimer;
@@ -31,6 +31,9 @@
     const soil=M.SOILS[p.soil];
     $('soil-note').textContent = soil.description;
     $('soil-properties').innerHTML='<strong>这一预设同时改变</strong><span>入渗能力　'+soil.initialInfiltration+' → '+soil.finalInfiltration+' mm/h</span><span>抗蚀相关　雨滴 / 水流剥离系数 '+soil.splash+' / '+soil.flow+'；临界剪切 '+soil.criticalShear+'</span><span>沉降速率　'+soil.settling+' min⁻¹</span><small>都是教学假设，不能只归因于颗粒大小。</small>';
+    const practice=M.PRACTICES[p.practice],info=M.PRACTICE_INFO[p.practice];
+    $('practice-detail').innerHTML='<strong>'+info.group+(p.practice==='none'?'':' · '+practice.label)+'</strong><span>'+info.detail+'</span>'+
+      (p.practice==='none'?'':'<small>教学倍率：入渗 ×'+practice.infiltration+'，出流 ×'+practice.routing+'，雨滴剥离 ×'+practice.splash+'，水流剥离 ×'+practice.flow+'，沉降 ×'+practice.settling+'。</small>');
     $('slope-length').textContent='水平投影20 m → 实际坡长约 '+fmt(20/Math.cos(p.slope*Math.PI/180),1)+' m；水流剥离坡长因子 ×'+fmt(Math.sqrt(1/Math.cos(p.slope*Math.PI/180)),2)+'。';
     $('slope-warning').hidden=p.slope!==0;
     $('steep-warning').hidden=p.slope<=45;
@@ -121,7 +124,7 @@
     $('timeline').max = current.series.length-1; $('timeline').value=0; $('timeline').disabled=false;
     $('play-pause').disabled=false; $('explain-result').disabled=false;
     $('end-time').textContent = fmt(current.series.at(-1).time,0)+' min';
-    $('scene-soil').textContent = M.SOILS[current.params.soil].label+' · '+(current.params.practice?practiceName(current.params):'旧版结果');
+    $('scene-soil').textContent = M.SOILS[current.params.soil].label+' · '+(current.params.practice?M.PRACTICES[current.params.practice].label:'旧版结果');
     $('pending-note').textContent='结果已加入记录；本地保存状态见页面底部。';
     $('tutor-insight').innerHTML='<p>本场降雨持续 '+current.params.duration+' 分钟，随后继续计算 '+current.metadata.recessionMinutes+' 分钟退水。</p><p>观察曲线何时开始上升，再尝试解释变化。</p>'+
       (current.metadata.version!==M.VERSION?'<p>这是旧模型的原始快照，当前新增的坡长、扰动和治理措施没有参与这条记录的计算。</p>':'');
@@ -157,7 +160,7 @@
       }).join('');
       rows.push('<article><h3>'+title+'</h3><p>'+condition+'</p><div class="impact-measures">'+cells+'</div></article>');
     }
-    if(p.practice!=='none')card(M.PRACTICES[p.practice].label+'的模拟效果',M.simulate({...p,practice:'none'},opts),'只改变治理措施；人为扰动、土壤、坡度、雨和覆盖率相同。');
+    if(p.practice!=='none')card(practiceName(p)+'的模拟效果',M.simulate({...p,practice:'none'},opts),'只改变治理措施；人为扰动、土壤、坡度、雨和覆盖率相同。');
     if(p.disturbance!=='none')card(M.DISTURBANCES[p.disturbance].label+'的模拟影响',M.simulate({...p,disturbance:'none'},opts),'只改变扰动强度；治理措施和其他条件相同。');
     box.hidden=false;box.innerHTML='<div class="panel-heading"><h2>同条件模拟对照</h2><span class="mode-badge">当前模型计算</span></div><div class="impact-list">'+rows.join('')+'</div><p class="impact-note">箭头左侧是即时计算的单因素基准，右侧是当前保存的结果。仅考虑坡面水蚀；基准未自动加入实验记录，百分比不是现实工程成效。</p>';
   }
@@ -328,8 +331,6 @@
     path(c,[A,B,C,D],top);
     c.lineWidth=1.3;c.strokeStyle='rgba(87,62,39,.25)';
     c.beginPath();c.moveTo(...A);c.lineTo(...B);c.lineTo(...C);c.stroke();
-    c.strokeStyle='rgba(255,243,207,.33)';c.lineWidth=1;
-    for(let row=1;row<5;row++){const v=row/5,P=topAt(0,v),Q=topAt(1,v);c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.stroke();}
     c.strokeStyle='rgba(83,58,40,.19)';c.lineWidth=1;
     for(let layer=1;layer<4;layer++){const t=layer/4;c.beginPath();c.moveTo(A[0],A[1]+depth*t);c.quadraticCurveTo(w*.43,frontY+(endY-frontY)*.5+depth*(t+.06),B[0],B[1]+depth*t);c.stroke();}
     for(let i=0;i<130;i++){
@@ -349,14 +350,27 @@
       for(let i=0;i<marks;i++){const pt=topAt(.06+((i*29)%37)/40,.12+((i*19)%31)/40);c.beginPath();c.moveTo(pt[0]-3*scale,pt[1]);c.lineTo(pt[0]+4*scale,pt[1]+2*scale);c.stroke();}
     }
     if(p.practice==='contour'||p.practice==='terrace'){
-      c.strokeStyle=p.practice==='terrace'?'rgba(93,126,68,.85)':'rgba(94,119,68,.7)';
-      c.lineWidth=(p.practice==='terrace'?4:2)*scale;c.lineCap='round';
-      for(const u of [.3,.57,.83]){const P=topAt(u,.08),Q=topAt(u,.94);c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.stroke();}
+      for(const u of [.27,.53,.79]){
+        const points=[];for(let i=0;i<=24;i++){const v=.05+i*.0375;points.push(topAt(u+.009*Math.sin(v*17+u*13),v));}
+        c.lineCap='round';c.lineJoin='round';
+        c.strokeStyle='rgba(78,58,39,.34)';c.lineWidth=(p.practice==='terrace'?8:4)*scale;
+        c.beginPath();points.forEach((pt,i)=>i?c.lineTo(...pt):c.moveTo(...pt));c.stroke();
+        c.strokeStyle=p.practice==='terrace'?'rgba(211,181,133,.9)':'rgba(105,126,76,.76)';
+        c.lineWidth=(p.practice==='terrace'?5:2.4)*scale;c.stroke();
+        if(p.practice==='terrace'){c.strokeStyle='rgba(249,225,174,.42)';c.lineWidth=1.2*scale;c.beginPath();points.forEach((pt,i)=>i?c.lineTo(pt[0]-2*scale,pt[1]-2*scale):c.moveTo(pt[0]-2*scale,pt[1]-2*scale));c.stroke();}
+      }
       c.lineCap='butt';
     }
-    if(p.practice==='buffer'){
-      c.strokeStyle='rgba(55,112,68,.87)';c.lineWidth=5*scale;c.lineCap='round';
-      const P=topAt(.93,.04),Q=topAt(.93,.96);c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.stroke();c.lineCap='butt';
+    if(p.practice==='fishpit'){
+      for(let i=0;i<20;i++){
+        const u=.16+(i%5)*.165+(Math.floor(i/5)%2)*.045,v=.14+Math.floor(i/5)*.22,pt=topAt(u,v);
+        c.fillStyle='rgba(79,55,36,.28)';c.beginPath();c.ellipse(pt[0],pt[1],5.5*scale,2.6*scale,-.1,0,Math.PI*2);c.fill();
+        c.strokeStyle='rgba(237,207,155,.64)';c.lineWidth=1.5*scale;c.beginPath();c.ellipse(pt[0],pt[1]+1*scale,6*scale,2.9*scale,-.1,.07,Math.PI*.97);c.stroke();
+      }
+    }
+    if(p.practice==='conservation'){
+      c.strokeStyle='rgba(107,93,61,.44)';c.lineWidth=1.15*scale;
+      for(let i=0;i<76;i++){const pt=topAt(.06+((i*41)%83)/93,.07+((i*29)%73)/82);c.beginPath();c.moveTo(pt[0]-2*scale,pt[1]-1*scale);c.lineTo(pt[0]+2*scale,pt[1]+.7*scale);c.stroke();}
     }
     const planted=Math.round(p.cover*.68);
     for(let i=0;i<planted;i++){
@@ -367,8 +381,27 @@
       c.moveTo(x,y);c.quadraticCurveTo(x+2*scale,y-gh*.7,x+4.1*scale,y-gh*.9);
       if(i%3===0){c.moveTo(x,y);c.lineTo(x,y-gh*.85);}c.stroke();
     }
+    if(p.practice==='buffer'||p.practice==='revegetation'){
+      const count=p.practice==='buffer'?45:64;
+      for(let i=0;i<count;i++){
+        const u=p.practice==='buffer'?.86+((i*17)%19)/160:.07+((i*47)%83)/96;
+        const v=.07+((i*31)%83)/93,pt=topAt(u,v),size=(3+i%4)*scale;
+        c.fillStyle=i%4?'rgba(73,117,65,.78)':'rgba(115,143,74,.8)';
+        c.beginPath();c.ellipse(pt[0],pt[1]-size*.6,size*.82,size*.5,-.3,0,Math.PI*2);c.fill();
+        c.beginPath();c.ellipse(pt[0]+size*.55,pt[1]-size*.95,size*.65,size*.36,.3,0,Math.PI*2);c.fill();
+      }
+    }
     c.lineCap='butt';
-    if(s&&s.surfaceWater>.001)path(c,[A,B,C,D],'rgba(81,153,169,'+Math.min(.35,.08+s.surfaceWater*.022)+')');
+    if(s&&s.surfaceWater>.001){
+      c.save();c.beginPath();c.moveTo(...A);c.lineTo(...B);c.lineTo(...C);c.lineTo(...D);c.closePath();c.clip();
+      for(let i=0;i<12;i++){
+        const pt=topAt(.12+((i*53)%79)/95,.08+((i*37)%83)/100),radius=(9+i%5*5)*scale;
+        const wet=c.createRadialGradient(pt[0],pt[1],1,pt[0],pt[1],radius);
+        wet.addColorStop(0,'rgba(75,104,91,'+Math.min(.26,.08+s.surfaceWater*.012)+')');wet.addColorStop(1,'rgba(75,104,91,0)');
+        c.fillStyle=wet;c.beginPath();c.ellipse(pt[0],pt[1],radius*2.1,radius,.16,0,Math.PI*2);c.fill();
+      }
+      c.restore();
+    }
 
     const raining=!!(s&&s.time<p.duration&&p.rain>0);
     if(raining){
@@ -394,19 +427,37 @@
       c.fillStyle='#476e70';c.font=(compact?9:10)*scale+'px "Microsoft YaHei", sans-serif';c.fillText('入渗',x1+10*scale,frontY+depth*.73);
     }
     if(s&&s.discharge>.001){
-      const flowAlpha=Math.min(.82,.42+s.discharge/80);
-      for(const v of [.26,.51,.76]){
-        const P=topAt(.08,v),Q=topAt(.99,v);
-        c.strokeStyle='rgba(232,249,244,.82)';c.lineWidth=4.5*scale;c.lineCap='round';
-        c.beginPath();c.moveTo(...P);c.bezierCurveTo(...topAt(.3,v+.015),...topAt(.68,v-.018),...Q);c.stroke();
-        c.strokeStyle='rgba(55,139,163,'+flowAlpha+')';c.lineWidth=2.6*scale;c.stroke();
-        for(let i=0;i<4;i++){
-          const u=.16+((i*.23+(playing?clock*.00009:0))%.77),pt=topAt(u,v);
-          c.fillStyle='rgba(237,252,246,.8)';c.beginPath();c.arc(pt[0],pt[1],1.6*scale,0,Math.PI*2);c.fill();
+      const strength=Math.min(1,s.discharge/55);
+      const streams=[
+        [.08,.13,.48,.38],[.16,.36,.59,.34],[.09,.65,.53,.42],
+        [.31,.83,.72,.29],[.42,.43,1,.13]
+      ];
+      c.save();c.beginPath();c.moveTo(...A);c.lineTo(...B);c.lineTo(...C);c.lineTo(...D);c.closePath();c.clip();
+      for(let j=0;j<streams.length;j++){
+        if(strength<.3&&j===3)continue;
+        const [u0,start,u1,end]=streams[j];
+        const left=[],right=[];
+        for(let i=0;i<=28;i++){
+          const t=i/28,u=u0+t*(u1-u0);
+          const drift=(.024*Math.sin(t*10+j*2.3)+.011*Math.sin(t*27+j*1.7))*Math.sin(Math.PI*t);
+          const v=Math.max(.04,Math.min(.96,start*(1-t)+end*t+drift));
+          const width=(.006+.012*strength)*(.33+.67*t)*(1+.26*Math.sin(t*19+j));
+          left.push(topAt(u,Math.max(.02,v-width)));right.push(topAt(u,Math.min(.98,v+width)));
+        }
+        c.fillStyle='rgba(67,119,123,'+(.17+.19*strength)+')';c.beginPath();left.forEach((pt,i)=>i?c.lineTo(...pt):c.moveTo(...pt));right.reverse().forEach(pt=>c.lineTo(...pt));c.closePath();c.fill();
+        c.strokeStyle='rgba(76,112,102,'+(.12+.15*strength)+')';c.lineWidth=.65*scale;c.stroke();
+        for(let i=0;i<6;i++){
+          const t=(i+.5)/7,u=u0+t*(u1-u0),v=start*(1-t)+end*t+(.024*Math.sin(t*10+j*2.3)+.011*Math.sin(t*27+j*1.7))*Math.sin(Math.PI*t),pt=topAt(u,v);
+          c.fillStyle='rgba(214,205,168,'+(.21+.16*strength)+')';c.beginPath();c.ellipse(pt[0],pt[1],(1+i%2)*scale,.65*scale,.2,0,Math.PI*2);c.fill();
         }
       }
-      c.lineCap='butt';c.font=(compact?9:10)*scale+'px "Microsoft YaHei", sans-serif';c.fillStyle='#286e83';
-      c.fillText('坡面径流',...topAt(.58,.9));
+      for(let j=0;j<9;j++){
+        const u=.18+((j*31)%73)/100,v=.1+((j*17)%71)/100,pt=topAt(u,v),radius=(6+j%3*3)*scale;
+        const stain=c.createRadialGradient(pt[0],pt[1],0,pt[0],pt[1],radius);
+        stain.addColorStop(0,'rgba(75,112,109,'+(.1+.12*strength)+')');stain.addColorStop(1,'rgba(75,112,109,0)');
+        c.fillStyle=stain;c.beginPath();c.ellipse(pt[0],pt[1],radius*2,radius,.3,0,Math.PI*2);c.fill();
+      }
+      c.restore();
     }
     const bucketX=w*.865,bucketY=h*.69,bucketW=w*(compact?.09:.075),bucketH=h*.19;
     c.fillStyle='rgba(57,79,73,.11)';c.beginPath();c.ellipse(bucketX+bucketW*.5,bucketY+bucketH+5*scale,bucketW*.68,4*scale,0,0,Math.PI*2);c.fill();
@@ -424,9 +475,9 @@
     c.beginPath();c.moveTo(bucketX,bucketY);c.lineTo(bucketX+bucketW,bucketY);c.lineTo(bucketX+bucketW*.83,bucketY+bucketH);c.lineTo(bucketX+bucketW*.17,bucketY+bucketH);c.closePath();c.stroke();
     c.strokeStyle='rgba(255,255,255,.74)';c.lineWidth=2*scale;c.beginPath();c.moveTo(bucketX+bucketW*.12,bucketY+7*scale);c.lineTo(bucketX+bucketW*.23,bucketY+bucketH*.78);c.stroke();
     if(s&&s.discharge>.001){
-      c.strokeStyle='rgba(53,147,174,.9)';c.lineWidth=2.6*scale;c.lineCap='round';
+      c.strokeStyle='rgba(75,121,115,.68)';c.lineWidth=2.4*scale;c.lineCap='round';
       c.beginPath();c.moveTo(B[0],B[1]);c.quadraticCurveTo(w*.83,h*.70,bucketX+bucketW*.35,bucketY+4*scale);c.stroke();c.lineCap='butt';
-      for(let i=0;i<3;i++){const x=w*(.81+i*.018),y=h*(.69+i*.012);c.fillStyle='rgba(73,154,176,.75)';c.beginPath();c.arc(x,y,1.5*scale,0,Math.PI*2);c.fill();}
+      for(let i=0;i<3;i++){const x=w*(.81+i*.018),y=h*(.69+i*.012);c.fillStyle='rgba(95,137,126,.65)';c.beginPath();c.arc(x,y,1.5*scale,0,Math.PI*2);c.fill();}
     }
     c.font=(compact?8:10)*scale+'px "Microsoft YaHei", sans-serif';c.textAlign='center';c.fillStyle='#607a76';
     c.fillText('坡底收集',bucketX+bucketW*.5,bucketY+bucketH+16*scale);c.textAlign='left';
@@ -546,7 +597,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.5.1.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.6.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });

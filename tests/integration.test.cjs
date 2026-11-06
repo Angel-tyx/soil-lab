@@ -8,7 +8,7 @@ const completed = new Map(tutor.TASKS.map(task => [task.id, task.runs.map(params
 const allText = result => [result.summary, ...result.observations, ...result.questions, ...result.warnings].join('\n');
 
 test('all five learning tasks run with valid, reproducible conditions and honest metadata', () => {
-  assert.deepEqual([...completed.values()].map(runs => runs.length), [3, 3, 9, 4, 3]);
+  assert.deepEqual([...completed.values()].map(runs => runs.length), [3, 3, 9, 7, 3]);
   for (const task of tutor.TASKS) {
     const runs = completed.get(task.id);
     assert.equal(new Set(runs.map(run => JSON.stringify(run.params))).size, runs.length);
@@ -38,6 +38,7 @@ test('the task questions can generate their own matching plans, without mutable 
   }
   assert.equal(tutor.plan('过度放牧带来什么变化？').taskId,'disturbance');
   assert.equal(tutor.plan('梯田能改善坡底泥沙输出吗？').taskId,'practice');
+  assert.equal(tutor.plan('鱼鳞坑能改善坡底泥沙输出吗？').taskId,'practice');
   assert.equal(tutor.plan('什么时候吃午饭？').matched, false);
 });
 

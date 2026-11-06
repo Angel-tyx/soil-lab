@@ -5,7 +5,7 @@
   else root.SoilModel = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  var VERSION = '0.3.0-teaching';
+  var VERSION = '0.4.0-teaching';
   var SOILS = Object.freeze({
     sand: Object.freeze({ label: '砂土', initialInfiltration: 80, finalInfiltration: 35, decay: 3,
       splash: 0.24, flow: 0.22, criticalShear: 0.35, settling: 0.55,
@@ -25,9 +25,21 @@
   });
   var PRACTICES = Object.freeze({
     none: Object.freeze({label:'无治理措施', infiltration:1, routing:1, splash:1, flow:1, settling:1}),
+    buffer: Object.freeze({label:'坡脚植被缓冲带', infiltration:1.05, routing:.88, splash:1, flow:.9, settling:1.9}),
+    revegetation: Object.freeze({label:'退耕还林还草', infiltration:1.16, routing:.76, splash:.72, flow:.74, settling:1.3}),
     contour: Object.freeze({label:'等高耕作', infiltration:1.08, routing:.78, splash:.96, flow:.68, settling:1.12}),
+    conservation: Object.freeze({label:'保护性耕作', infiltration:1.1, routing:.84, splash:.8, flow:.82, settling:1.1}),
     terrace: Object.freeze({label:'梯田', infiltration:1.15, routing:.58, splash:.95, flow:.48, settling:1.3}),
-    buffer: Object.freeze({label:'坡脚植被缓冲带', infiltration:1.05, routing:.88, splash:1, flow:.9, settling:1.9})
+    fishpit: Object.freeze({label:'鱼鳞坑', infiltration:1.14, routing:.68, splash:.98, flow:.62, settling:1.38})
+  });
+  var PRACTICE_INFO = Object.freeze({
+    none:Object.freeze({group:'无',detail:'不叠加治理措施倍率，作为同条件基准。'}),
+    buffer:Object.freeze({group:'生物措施',detail:'用坡脚植物带拦截部分泥沙，并缓和出流；不模拟植物生长。'}),
+    revegetation:Object.freeze({group:'生物措施',detail:'用根系、枯落物等附加作用的教学倍率表示；完整恢复还会改变覆盖率，需另调覆盖滑块。'}),
+    contour:Object.freeze({group:'管理措施',detail:'沿等高线布置耕作方向，简化为减缓出流和水流剥离。'}),
+    conservation:Object.freeze({group:'管理措施',detail:'以少耕、留茬等管理的附加作用作教学示意；覆盖率仍由滑块单独控制。'}),
+    terrace:Object.freeze({group:'工程措施',detail:'用阶地拦截、减缓坡面水流并促进入渗与沉降；不计算结构稳定性。'}),
+    fishpit:Object.freeze({group:'工程措施',detail:'用坡面小坑蓄水、减流与促沉降的简化作用表示；不模拟溢流与坑容耗尽。'})
   });
   var DEFAULTS = Object.freeze({ soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30,
     disturbance: 'none', practice: 'none' });
@@ -185,7 +197,7 @@
     };
   }
   return Object.freeze({ VERSION: VERSION, SOILS: SOILS, DISTURBANCES: DISTURBANCES,
-    PRACTICES: PRACTICES, DEFAULTS: DEFAULTS, LIMITS: LIMITS,
+    PRACTICES: PRACTICES, PRACTICE_INFO:PRACTICE_INFO, DEFAULTS: DEFAULTS, LIMITS: LIMITS,
     UNITS: UNITS, normalize: normalize, simulate: simulate });
 });
 
