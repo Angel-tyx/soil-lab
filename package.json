@@ -1,6 +1,6 @@
 {
   "name": "geo-soil-lab",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "教学型水土流失虚拟实验室",
   "scripts": {

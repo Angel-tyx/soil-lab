@@ -62,6 +62,9 @@
 .impact-note{font-size:9px;line-height:1.7;color:#7d8976;margin:10px 19px 1px}
 @media(max-width:1150px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.impact-measures{grid-template-columns:1fr}.impact-measures>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}}
 @media(max-width:580px){.controls .select-field,.controls .warning{grid-column:1/-1;margin:0}.soil-properties{grid-template-columns:1fr}.metric strong{font-size:22px}}
+
+.scope-badge{display:inline-block;vertical-align:middle;white-space:nowrap;margin-left:7px;padding:4px 10px;border:1px solid #cddfce;border-radius:999px;background:#edf4e9;color:#397253;font-size:11px;font-weight:600;letter-spacing:0}
+@media(max-width:580px){.scope-badge{margin:7px 0 0;font-size:10px}}
 .share-banner{padding:18px 24px;background:#e6eee0;border:1px solid #c5d3bb;border-radius:12px;margin:24px 0;font-size:13px;line-height:1.8}.share-banner p{margin:5px 0 0}.share-banner[hidden]{display:none}.share-check{display:flex;align-items:center;gap:8px;font-size:13px}.share-list{font-size:12px;line-height:1.9;max-height:140px;overflow:auto;overflow-wrap:anywhere;background:#eff3e7;padding:12px;border-radius:8px}#share-dialog p{font-size:12px;line-height:1.9}#share-dialog{width:min(630px,92vw)}
 @media(max-width:800px){.record-filters{grid-template-columns:1fr 1fr}.project-field{flex-wrap:wrap}.record-tools{padding:18px}.read-controls{padding:14px}.batch-actions .button{padding:9px;font-size:11px}}
 @media(max-width:580px){.record-filters{grid-template-columns:1fr 1fr;gap:12px}.record-filters label:first-child{grid-column:1/-1}.batch-actions input{flex-basis:100%;max-width:none}.read-controls label{width:100%;min-width:0}.read-controls .button{width:100%}.project-field input{flex-basis:100%;max-width:none}}

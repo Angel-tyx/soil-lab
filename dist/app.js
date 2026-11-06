@@ -159,7 +159,7 @@
     }
     if(p.practice!=='none')card(M.PRACTICES[p.practice].label+'的模拟效果',M.simulate({...p,practice:'none'},opts),'只改变治理措施；人为扰动、土壤、坡度、雨和覆盖率相同。');
     if(p.disturbance!=='none')card(M.DISTURBANCES[p.disturbance].label+'的模拟影响',M.simulate({...p,disturbance:'none'},opts),'只改变扰动强度；治理措施和其他条件相同。');
-    box.hidden=false;box.innerHTML='<div class="panel-heading"><h2>同条件模拟对照</h2><span class="mode-badge">当前模型计算</span></div><div class="impact-list">'+rows.join('')+'</div><p class="impact-note">箭头左侧是即时计算的单因素基准，右侧是当前保存的结果。基准未自动加入实验记录；系数未经实测校准，百分比不是现实工程成效。</p>';
+    box.hidden=false;box.innerHTML='<div class="panel-heading"><h2>同条件模拟对照</h2><span class="mode-badge">当前模型计算</span></div><div class="impact-list">'+rows.join('')+'</div><p class="impact-note">箭头左侧是即时计算的单因素基准，右侧是当前保存的结果。仅考虑坡面水蚀；基准未自动加入实验记录，百分比不是现实工程成效。</p>';
   }
   function runBatch(task) {
     if(records.length+task.runs.length>MAX_RECORDS) {toast('最多60条（含回收站），请先备份，再清理回收站以腾出容量。');return;}
@@ -265,18 +265,18 @@
     if(!records.length)return;
     const head=['记录','课题','批次','模型版本','创建时间','土壤','坡度_deg','坡长_m','雨强_mm_h','历时_min','覆盖_pct','人为扰动','治理措施','截至_min','降雨_mm','入渗_mm','径流_mm','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2','水收支残差_mm','泥沙收支残差_g_m2'];
     const rows=activeRecords().slice().reverse().map(r=>{const a=result(r),p=a.params,t=a.totals;return[r.label,r.group,r.batchLabel,r.version,r.created,M.SOILS[p.soil].label,p.slope,a.metadata.slopeLengthM??'',p.rain,p.duration,p.cover,disturbanceName(p),practiceName(p),a.series.at(-1).time,t.rainfall,t.infiltration,t.runoff,t.sediment,t.detachment,t.deposition,t.surfaceWater,t.suspended,a.balance.water,a.balance.sediment];});
-    download('水土流失_实验汇总.csv',csv([head,...rows]),'text/csv;charset=utf-8');
+    download('坡面水蚀_实验汇总.csv',csv([head,...rows]),'text/csv;charset=utf-8');
   }
   function exportSeries() {
     if(!detailRecord)return;const a=result(detailRecord),keys=['time','rainfall','infiltration','runoff','discharge','sediment','detachment','deposition','surfaceWater','suspended'];
     const header=['时间_min','降雨_mm','入渗_mm','径流_mm','出流强度_mm_h','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2'];
     const p=a.params,meta=[detailRecord.label,detailRecord.version,detailRecord.created,M.SOILS[p.soil].label,p.slope,a.metadata.slopeLengthM??'',p.rain,p.duration,p.cover,disturbanceName(p),practiceName(p)];
     const metaHead=['记录','模型版本','创建时间','土壤','坡度_deg','坡长_m','雨强_mm_h','历时_min','覆盖_pct','人为扰动','治理措施'];
-    download('水土流失_时间序列.csv',csv([[...metaHead,...header],...a.series.map(s=>[...meta,...keys.map(k=>s[k])])]),'text/csv;charset=utf-8');
+    download('坡面水蚀_时间序列.csv',csv([[...metaHead,...header],...a.series.map(s=>[...meta,...keys.map(k=>s[k])])]),'text/csv;charset=utf-8');
   }
   function exportReport(){
     const list=selectedRecords();if(!list.length)return;const analysis=analyze(list);
-    const lines=['# 水土流失虚拟实验记录','','说明：未校准教学模型。以下使用保存的结果快照，未重新计算。','','## 实验条件与结果','','|组别|模型版本|土壤|坡度°|坡长m|雨强mm/h|历时min|覆盖%|人为扰动|治理措施|径流mm|输出泥沙g/m²|峰值mm/h|截至min|','|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    const lines=['# 水土流失虚拟实验记录（仅考虑坡面水蚀）','','说明：未校准教学模型；不计算风蚀、重力侵蚀或沟蚀。以下使用保存的结果快照，未重新计算。','','## 实验条件与结果','','|组别|模型版本|土壤|坡度°|坡长m|雨强mm/h|历时min|覆盖%|人为扰动|治理措施|径流mm|输出泥沙g/m²|峰值mm/h|截至min|','|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
     list.forEach((r,i)=>{const a=result(r),p=a.params,t=a.totals;lines.push('|'+[i+1,r.version.replace(/\|/g,'/'),M.SOILS[p.soil].label,p.slope,a.metadata.slopeLengthM?fmt(a.metadata.slopeLengthM,1):'旧版未计入',p.rain,p.duration,p.cover,disturbanceName(p),practiceName(p),fmt(t.runoff),fmt(t.sediment),fmt(t.peakDischarge),fmt(a.series.at(-1).time,1)].join('|')+'|');});
     lines.push('','## 我的探究记录');
     list.forEach((r,i)=>{
@@ -510,7 +510,7 @@
     const canvas=document.createElement('canvas'),w=1600,chartH=440;
     canvas.width=w;canvas.height=chartH+160+list.length*60;
     const c=canvas.getContext('2d');c.fillStyle='#fcfcf5';c.fillRect(0,0,w,canvas.height);
-    c.fillStyle='#304c3b';c.font='bold 24px "Microsoft YaHei",sans-serif';c.fillText('水土流失教学模拟 · 过程对照',35,42);
+    c.fillStyle='#304c3b';c.font='bold 24px "Microsoft YaHei",sans-serif';c.fillText('水土流失教学模拟 · 过程对照（仅考虑坡面水蚀）',35,42);
     c.font='15px "Microsoft YaHei",sans-serif';c.fillText('读数线：'+fmt(cursorTime,2)+' min · △ 开始产流 · 虚线 停雨 · ● 计算终点',35,70);
     c.save();c.translate(0,88);drawProcess(list,{c,w,h:chartH});c.restore();
     list.forEach((r,i)=>{
@@ -546,7 +546,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.5.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.5.1.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });
