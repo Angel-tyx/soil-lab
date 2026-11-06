@@ -30,6 +30,16 @@
 .project-field input,.record-tools input,.record-tools select,.rename-row input,.read-controls input[type=number]{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:#fcfdf7;color:var(--ink);min-width:0}
 .record-tools{padding:20px 24px;margin-bottom:15px}.record-filters{display:grid;grid-template-columns:2fr 1fr 1.6fr 1fr;gap:16px}.record-filters label{display:flex;flex-direction:column;gap:8px;font-size:12px;min-width:0}.record-filters select{width:100%}.batch-actions{display:flex;flex-wrap:wrap;gap:13px;align-items:center;font-size:12px}.batch-actions input{max-width:270px;flex:1}.record-group{color:#365d43!important;font-weight:600}.record-tools .micro-note{margin-bottom:0}.record-panel tbody td{white-space:nowrap}.record-panel tbody td:nth-child(2){white-space:normal;min-width:190px;max-width:290px;overflow-wrap:anywhere}
 .read-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px;background:#f1f5e9;font-size:12px}.read-controls input[type=range]{flex:1;min-width:120px}.read-controls input[type=number]{width:90px}.read-controls label{min-width:210px}.read-controls .button{font-size:11px}.process-panel canvas{cursor:crosshair}
+
+/* The slope is an explanatory drawing; keep its annotations readable over every soil preset. */
+.scene-wrap{background:#e7f1ec;border:1px solid #dce9df;box-shadow:inset 0 1px 0 #ffffffaa}
+.scene-wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -18px 28px #a9baa51c;pointer-events:none}
+.scene-label{z-index:1;color:#456c64;font-size:10px;line-height:1.3;text-shadow:0 1px 0 #ffffffb8}
+.scene-label.top-left{top:14px;left:14px;padding:7px 10px;border:1px solid #d4e4dc;background:#ffffffb8;border-radius:999px;backdrop-filter:blur(6px)}
+.scene-label.bottom-left,.scene-label.bottom-right{bottom:10px;padding:5px 8px;border-radius:6px;background:#f9faf2bf}
+.scene-label.bottom-left{left:12px}.scene-label.bottom-right{right:12px}
+.scene-label.bottom-left span{color:#758e80}
+.status-tag{font-size:10px}
 .share-banner{padding:18px 24px;background:#e6eee0;border:1px solid #c5d3bb;border-radius:12px;margin:24px 0;font-size:13px;line-height:1.8}.share-banner p{margin:5px 0 0}.share-banner[hidden]{display:none}.share-check{display:flex;align-items:center;gap:8px;font-size:13px}.share-list{font-size:12px;line-height:1.9;max-height:140px;overflow:auto;overflow-wrap:anywhere;background:#eff3e7;padding:12px;border-radius:8px}#share-dialog p{font-size:12px;line-height:1.9}#share-dialog{width:min(630px,92vw)}
 @media(max-width:800px){.record-filters{grid-template-columns:1fr 1fr}.project-field{flex-wrap:wrap}.record-tools{padding:18px}.read-controls{padding:14px}.batch-actions .button{padding:9px;font-size:11px}}
 @media(max-width:580px){.record-filters{grid-template-columns:1fr 1fr;gap:12px}.record-filters label:first-child{grid-column:1/-1}.batch-actions input{flex-basis:100%;max-width:none}.read-controls label{width:100%;min-width:0}.read-controls .button{width:100%}.project-field input{flex-basis:100%;max-width:none}}
