@@ -15,20 +15,31 @@
   function fail(message){throw new Error(message);}
   function freeze(x){if(object(x)||Array.isArray(x)){Object.values(x).forEach(freeze);Object.freeze(x);}return x;}
   function notes(input){const out={};NOTE_KEYS.forEach(k=>out[k]=typeof input?.[k]==='string'?input[k].slice(0,3000):'');return out;}
-  function parameters(p){
-    if(!object(p)||!Object.keys(M.DEFAULTS).every(k=>Object.hasOwn(p,k))) fail('实验条件缺少必需字段');
+  function parameters(p,version=M.VERSION){
+    const oldKeys=['soil','slope','rain','duration','cover'];
+    if(!object(p)||!oldKeys.every(k=>Object.hasOwn(p,k))) fail('实验条件缺少必需字段');
+    const modern=['disturbance','practice'].every(k=>Object.hasOwn(p,k));
+    if(!modern&&(version===M.VERSION||['disturbance','practice'].some(k=>Object.hasOwn(p,k)))) fail('实验条件缺少必需字段');
     const out=M.normalize(p),step={slope:1,rain:5,duration:5,cover:5};
+    if(!modern&&p.slope>35) fail('旧模型坡度超出原有范围');
     if(Object.keys(step).some(k=>Math.abs(out[k]/step[k]-Math.round(out[k]/step[k]))>1e-9)) fail('参数不符合界面步长');
-    return out;
+    return modern?out:Object.fromEntries(oldKeys.map(k=>[k,out[k]]));
   }
   function uid(){return 'r-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));}
   function hash(text){let a=2166136261,b=5381;for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b,33)^text.charCodeAt(i);}return (a>>>0).toString(36)+(b>>>0).toString(36);}
   function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
   function snapshot(raw,p,version){
     if(!object(raw)||!object(raw.metadata)||!object(raw.totals)||!object(raw.balance)||!Array.isArray(raw.series)||raw.series.length<2||raw.series.length>10000) fail('结果快照不完整或时间序列过长');
-    if(!same(parameters(raw.params),p)||raw.metadata.version!==version) fail('快照条件或模型版本与记录不一致');
+    if(!same(parameters(raw.params,version),p)||raw.metadata.version!==version) fail('快照条件或模型版本与记录不一致');
     const meta=raw.metadata;
     for(const k of ['dtSeconds','sampleSeconds','areaM2','horizontalLengthM','widthM']) if(!finite(meta[k])||meta[k]<=0) fail('快照计算配置无效');
+    if(version===M.VERSION){
+      if(!finite(meta.slopeLengthM)||Math.abs(meta.slopeLengthM-meta.horizontalLengthM/Math.cos(p.slope*Math.PI/180))>1e-6||
+        !finite(meta.slopeLengthFactor)||Math.abs(meta.slopeLengthFactor-Math.sqrt(meta.slopeLengthM/meta.horizontalLengthM))>1e-6||
+        !object(meta.disturbanceEffects)||!object(meta.practiceEffects))fail('坡长或措施参数快照不完整');
+      for(const [key,value] of Object.entries(M.DISTURBANCES[p.disturbance]))if(key!=='label'&&meta.disturbanceEffects[key]!==value)fail('人为扰动参数快照不一致');
+      for(const [key,value] of Object.entries(M.PRACTICES[p.practice]))if(key!=='label'&&meta.practiceEffects[key]!==value)fail('治理措施参数快照不一致');
+    }
     if(meta.calibrated!==false||meta.kind!=='uncalibrated-teaching-model') fail('仅支持本实验室的未校准教学模型快照');
     if(!finite(meta.simulationDurationMinutes)||!finite(meta.remainingSurfaceWaterMm)||!finite(meta.remainingSuspendedGm2)||typeof meta.recessionTruncated!=='boolean') fail('快照终止状态缺失');
     if(!finite(meta.recessionMinutes)||meta.recessionMinutes<0||meta.recessionMinutes>60||meta.rainfallDurationMinutes!==p.duration) fail('快照时间配置无效');
@@ -55,19 +66,19 @@
     if(!object(item)||typeof item.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(item.id)) fail('记录标识无效');
     if(typeof item.version!=='string'||!item.version||item.version.length>100) fail('记录模型版本无效');
     if(typeof item.created!=='string'||!Number.isFinite(Date.parse(item.created))) fail('记录日期无效');
-    const p=parameters(item.params), out={id:item.id,label:String(item.label||'实验记录').slice(0,60),created:item.created,params:freeze(p),version:item.version,result:snapshot(item.result,p,item.version),notes:notes(item.notes),group:typeof item.group==='string'?item.group.trim().slice(0,80):'',batchId:typeof item.batchId==='string'?item.batchId.slice(0,120):'',batchLabel:typeof item.batchLabel==='string'?item.batchLabel.slice(0,100):'',deletedAt:typeof item.deletedAt==='string'&&Number.isFinite(Date.parse(item.deletedAt))?item.deletedAt:null};
+    const p=parameters(item.params,item.version), out={id:item.id,label:String(item.label||'实验记录').slice(0,60),created:item.created,params:freeze(p),version:item.version,result:snapshot(item.result,p,item.version),notes:notes(item.notes),group:typeof item.group==='string'?item.group.trim().slice(0,80):'',batchId:typeof item.batchId==='string'?item.batchId.slice(0,120):'',batchLabel:typeof item.batchLabel==='string'?item.batchLabel.slice(0,100):'',deletedAt:typeof item.deletedAt==='string'&&Number.isFinite(Date.parse(item.deletedAt))?item.deletedAt:null};
     if(item.parentId) out.parentId=String(item.parentId).slice(0,120);
     if(item.legacy) out.legacy=freeze(clone(item.legacy));
     return out;
   }
   function create(p,label,note,parentId){
-    const params=parameters(p), result=M.simulate(params);
+    const params=parameters(M.normalize(p)), result=M.simulate(params);
     result.metadata.coefficients=clone(M.SOILS[params.soil]);
     return validate({id:uid(),label:label||'自由实验',created:new Date().toISOString(),params,version:M.VERSION,result,notes:note,parentId});
   }
   function migrate(item,sourceVersion){
     if(!object(item)) fail('旧记录格式无效');
-    const p=parameters(item.params);
+    const p=M.normalize(item.params);
     const created=typeof item.created==='string'&&Number.isFinite(Date.parse(item.created))?item.created:'1970-01-01T00:00:00.000Z';
     const identity={params:p,label:String(item.label||'旧实验').slice(0,60),created,version:item.version||sourceVersion||'未知'};
     const out=create(p,identity.label,{});
@@ -97,7 +108,7 @@
     if(existing.length+fresh.length>MAX_RECORDS) fail('合并后超过60条记录，请先备份并移除旧记录');
     return {records:[...fresh,...existing],fresh,duplicates,conflicts};
   }
-  function encode(records){return {schema:SCHEMA,appVersion:'0.4.0',exportedAt:new Date().toISOString(),notice:'完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
+  function encode(records){return {schema:SCHEMA,appVersion:'0.5.0',exportedAt:new Date().toISOString(),notice:'完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
   function delta(value,baseline){return {absolute:value-baseline,relative:Math.abs(baseline)<1e-12?null:(value-baseline)/baseline*100};}
   function configuration(r){const m=r.result.metadata;return JSON.stringify([r.version,m.dtSeconds,m.sampleSeconds,m.recessionMinutes,m.areaM2,m.horizontalLengthM,m.widthM]);}
   return Object.freeze({SCHEMA,MAX_RECORDS,NOTE_KEYS,notes,create,validate,decode,merge,encode,delta,configuration});

@@ -5,6 +5,8 @@
   const $ = id => document.getElementById(id);
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = (v, digits = 2) => Number(v).toLocaleString('zh-CN', {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  const disturbanceName=p=>p.disturbance?M.DISTURBANCES[p.disturbance].label:'旧版未设置';
+  const practiceName=p=>p.practice?M.PRACTICES[p.practice].label:'旧版未设置';
   const colors = ['#56866a','#bd8653','#7196ab','#9a9d60','#ae7665','#6e8f8b','#ac985f','#7b8b55','#968793'];
   const MAX_RECORDS = R.MAX_RECORDS;
   let storage=null, saveQueue=Promise.resolve(), saveRevision=0, currentRecord=null, draftTimer;
@@ -18,14 +20,20 @@
   if (!M || !T || !R || !W) { toast('模型文件未能加载，请确认项目文件完整后重新打开。'); return; }
   function params() {
     return {soil: document.querySelector('input[name="soil"]:checked').value,
-      slope: +$('slope').value, rain: +$('rain').value, duration: +$('duration').value, cover: +$('cover').value};
+      slope: +$('slope').value, rain: +$('rain').value, duration: +$('duration').value, cover: +$('cover').value,
+      disturbance:$('disturbance').value,practice:$('practice').value};
   }
-  function setParams(p) { document.querySelector('input[name="soil"][value="' + p.soil + '"]').checked = true; ['slope','rain','duration','cover'].forEach(k => $(k).value = p[k]); updateLabels(); }
+  function setParams(p) { document.querySelector('input[name="soil"][value="' + p.soil + '"]').checked = true; ['slope','rain','duration','cover'].forEach(k => $(k).value = p[k]);$('disturbance').value=p.disturbance||'none';$('practice').value=p.practice||'none';updateLabels(); }
   function updateLabels() {
     const p = params(), units = {slope:'°',rain:'mm/h',duration:'min',cover:'%'};
     Object.keys(units).forEach(k => $(k+'-value').innerHTML = esc(p[k]) + ' <small>' + units[k] + '</small>');
     $('rain-total').innerHTML = fmt(p.rain*p.duration/60,1) + ' <small>mm</small>';
-    $('soil-note').textContent = M.SOILS[p.soil].description;
+    const soil=M.SOILS[p.soil];
+    $('soil-note').textContent = soil.description;
+    $('soil-properties').innerHTML='<strong>这一预设同时改变</strong><span>入渗能力　'+soil.initialInfiltration+' → '+soil.finalInfiltration+' mm/h</span><span>抗蚀相关　雨滴 / 水流剥离系数 '+soil.splash+' / '+soil.flow+'；临界剪切 '+soil.criticalShear+'</span><span>沉降速率　'+soil.settling+' min⁻¹</span><small>都是教学假设，不能只归因于颗粒大小。</small>';
+    $('slope-length').textContent='水平投影20 m → 实际坡长约 '+fmt(20/Math.cos(p.slope*Math.PI/180),1)+' m；水流剥离坡长因子 ×'+fmt(Math.sqrt(1/Math.cos(p.slope*Math.PI/180)),2)+'。';
+    $('slope-warning').hidden=p.slope!==0;
+    $('steep-warning').hidden=p.slope<=45;
     $('cover-warning').hidden=p.cover<100;
     if (!current) $('scene-soil').textContent = M.SOILS[p.soil].label + '预设';
   }
@@ -34,7 +42,8 @@
     $('play-pause').disabled = true; $('timeline').disabled = true; $('timeline').value = 0;
     $('explain-result').disabled = true; $('run-status').textContent = '条件已更新'; $('run-status').classList.remove('running');
     $('pending-note').textContent = '新条件尚未运行，已有结果保留在对照分析中。';
-    ['runoff','sediment','infiltration'].forEach(k => $('metric-'+k).textContent = '—');
+    ['runoff','sediment','infiltration','detachment'].forEach(k => $('metric-'+k).textContent = '—');
+    $('scenario-impact').hidden=true;$('scenario-impact').innerHTML='';
     $('elapsed').textContent = '0.0 min'; $('end-time').textContent = '—'; $('chart-label').textContent = '运行后生成 · 跟随回放进度';
     $('tutor-insight').innerHTML = '<p>条件已更新。先作出新的预测，再运行实验。</p>';
     updateLabels(); drawCharts(); drawLandscape(0);
@@ -108,12 +117,15 @@
   function attachResult(r, autoplay) {
     currentRecord=r; renderNotebook(); current = result(r); currentIndex = playbackFloat = 0; playing = !!autoplay && !reduced;
     setParams(current.params);
+    if(current.metadata.version!==M.VERSION)$('slope-length').textContent='旧版记录：此版本尚未把派生坡长计入水流剥离；可另存重算生成当前模型记录。';
     $('timeline').max = current.series.length-1; $('timeline').value=0; $('timeline').disabled=false;
     $('play-pause').disabled=false; $('explain-result').disabled=false;
     $('end-time').textContent = fmt(current.series.at(-1).time,0)+' min';
-    $('scene-soil').textContent = M.SOILS[current.params.soil].label+' · '+current.params.slope+'°';
+    $('scene-soil').textContent = M.SOILS[current.params.soil].label+' · '+(current.params.practice?practiceName(current.params):'旧版结果');
     $('pending-note').textContent='结果已加入记录；本地保存状态见页面底部。';
-    $('tutor-insight').innerHTML='<p>本场降雨持续 '+current.params.duration+' 分钟，随后继续计算 '+current.metadata.recessionMinutes+' 分钟退水。</p><p>观察曲线何时开始上升，再尝试解释变化。</p>';
+    $('tutor-insight').innerHTML='<p>本场降雨持续 '+current.params.duration+' 分钟，随后继续计算 '+current.metadata.recessionMinutes+' 分钟退水。</p><p>观察曲线何时开始上升，再尝试解释变化。</p>'+
+      (current.metadata.version!==M.VERSION?'<p>这是旧模型的原始快照，当前新增的坡长、扰动和治理措施没有参与这条记录的计算。</p>':'');
+    renderScenarioImpact();
     if (!playing) currentIndex=playbackFloat=current.series.length-1;
     updatePlayback();
   }
@@ -122,7 +134,7 @@
     currentIndex = Math.max(0,Math.min(current.series.length-1,Math.floor(playbackFloat)));
     const s = current.series[currentIndex];
     $('timeline').value = currentIndex; $('elapsed').textContent=fmt(s.time,1)+' min';
-    ['runoff','sediment','infiltration'].forEach(k => $('metric-'+k).textContent=fmt(s[k]));
+    ['runoff','sediment','infiltration','detachment'].forEach(k => $('metric-'+k).textContent=fmt(s[k]));
     $('play-pause').textContent = playing ? 'Ⅱ' : '▶';
     $('play-pause').setAttribute('aria-label',playing?'暂停过程回放':'播放过程回放');
     const end = currentIndex===current.series.length-1;
@@ -130,6 +142,24 @@
     $('run-status').classList.toggle('running',playing);
     $('chart-label').textContent='截至 '+fmt(s.time,1)+' min · '+(end?'含 '+current.metadata.recessionMinutes+' min退水':'过程回放');
     drawCharts(); drawLandscape(0);
+  }
+  function renderScenarioImpact(){
+    const box=$('scenario-impact'),p=current?.params;
+    if(!current||current.metadata.version!==M.VERSION||(!p.practice||p.practice==='none')&&(!p.disturbance||p.disturbance==='none')){box.hidden=true;box.innerHTML='';return;}
+    const opts={dtSeconds:current.metadata.dtSeconds,sampleSeconds:current.metadata.sampleSeconds,recessionMinutes:current.metadata.recessionMinutes};
+    const rows=[];
+    function card(title,baseline,condition){
+      const measures=[['坡底径流','runoff','mm'],['坡底泥沙','sediment','g/m²'],['坡面剥离','detachment','g/m²']];
+      const cells=measures.map(([label,key,unit])=>{
+        const old=baseline.totals[key],now=current.totals[key],ratio=old>1e-9?Math.abs((now-old)/old*100):null;
+        const change=Math.abs(now-old)<1e-9?'持平':ratio===null?'基准为0，不计算比例':(now<old?'减少 ':'增加 ')+fmt(ratio,1)+'%';
+        return '<div><span>'+label+'</span><strong>'+fmt(old)+' → '+fmt(now)+' <small>'+unit+'</small></strong><em>'+change+'</em></div>';
+      }).join('');
+      rows.push('<article><h3>'+title+'</h3><p>'+condition+'</p><div class="impact-measures">'+cells+'</div></article>');
+    }
+    if(p.practice!=='none')card(M.PRACTICES[p.practice].label+'的模拟效果',M.simulate({...p,practice:'none'},opts),'只改变治理措施；人为扰动、土壤、坡度、雨和覆盖率相同。');
+    if(p.disturbance!=='none')card(M.DISTURBANCES[p.disturbance].label+'的模拟影响',M.simulate({...p,disturbance:'none'},opts),'只改变扰动强度；治理措施和其他条件相同。');
+    box.hidden=false;box.innerHTML='<div class="panel-heading"><h2>同条件模拟对照</h2><span class="mode-badge">当前模型计算</span></div><div class="impact-list">'+rows.join('')+'</div><p class="impact-note">箭头左侧是即时计算的单因素基准，右侧是当前保存的结果。基准未自动加入实验记录；系数未经实测校准，百分比不是现实工程成效。</p>';
   }
   function runBatch(task) {
     if(records.length+task.runs.length>MAX_RECORDS) {toast('最多60条（含回收站），请先备份，再清理回收站以腾出容量。');return;}
@@ -175,7 +205,7 @@
     $('filter-summary').textContent='显示 '+visible.length+' 条 · 使用中 '+active.length+' 条 · 回收站 '+(records.length-active.length)+' 条（共用60条容量）';
     $('records-body').innerHTML=visible.map(r=>{
       const p=r.params,t=result(r).totals,trash=!!r.deletedAt;
-      return '<tr class="'+(selected.has(r.id)?'selected':'')+'"><td>'+(trash?'—':'<input type="checkbox" data-select="'+esc(r.id)+'" '+(selected.has(r.id)?'checked':'')+' aria-label="选择'+esc(r.label)+'">')+'</td><td><strong>'+esc(r.label)+'</strong><small class="record-group">'+esc(r.group||'未分组')+'</small><small>'+esc(r.batchLabel||'旧记录 · 无批次')+'</small><small>'+esc(r.legacy?'旧参数恢复 · '+r.version:r.version)+'</small></td><td>'+M.SOILS[p.soil].label+'</td><td>'+p.slope+'</td><td>'+p.rain+'</td><td>'+p.duration+'</td><td>'+p.cover+'</td><td>'+fmt(t.runoff)+'</td><td>'+fmt(t.sediment)+'</td><td><button class="table-button" data-detail="'+esc(r.id)+'">详情</button>'+(trash?'<button class="table-button" data-restore="'+esc(r.id)+'">恢复</button><button class="table-button delete" data-purge="'+esc(r.id)+'">永久删除</button>':'<button class="table-button delete" data-delete="'+esc(r.id)+'">移入回收站</button>')+'</td></tr>';
+      return '<tr class="'+(selected.has(r.id)?'selected':'')+'"><td>'+(trash?'—':'<input type="checkbox" data-select="'+esc(r.id)+'" '+(selected.has(r.id)?'checked':'')+' aria-label="选择'+esc(r.label)+'">')+'</td><td><strong>'+esc(r.label)+'</strong><small class="record-group">'+esc(r.group||'未分组')+'</small><small>'+esc(r.batchLabel||'旧记录 · 无批次')+'</small><small>'+esc(r.legacy?'旧参数恢复 · '+r.version:r.version)+'</small></td><td>'+M.SOILS[p.soil].label+'</td><td>'+p.slope+'</td><td>'+p.rain+'</td><td>'+p.duration+'</td><td>'+p.cover+'</td><td>'+disturbanceName(p)+'</td><td>'+practiceName(p)+'</td><td>'+fmt(t.runoff)+'</td><td>'+fmt(t.sediment)+'</td><td><button class="table-button" data-detail="'+esc(r.id)+'">详情</button>'+(trash?'<button class="table-button" data-restore="'+esc(r.id)+'">恢复</button><button class="table-button delete" data-purge="'+esc(r.id)+'">永久删除</button>':'<button class="table-button delete" data-delete="'+esc(r.id)+'">移入回收站</button>')+'</td></tr>';
     }).join('');
     $('select-visible').disabled=!visible.length||filters.trash;
     $('bulk-trash').disabled=$('apply-group').disabled=!selectedRecords().length;
@@ -215,7 +245,7 @@
   function openDetail(r) {
     detailRecord=r; const a=result(r),t=a.totals,p=a.params;
     $('record-dialog-title').textContent=r.label;
-    const rows=[['课题 / 批次',(r.group||'未分组')+' / '+(r.batchLabel||'无批次')],['状态',r.deletedAt?'回收站（可恢复）':'使用中'],['土壤预设',M.SOILS[p.soil].label],['坡度 / 雨强 / 历时 / 覆盖',p.slope+'° / '+p.rain+' mm/h / '+p.duration+' min / '+p.cover+'%'],['统计截至',fmt(a.series.at(-1).time,1)+' min（降雨后 '+a.metadata.recessionMinutes+' min）'],['降雨 / 入渗',fmt(t.rainfall)+' / '+fmt(t.infiltration)+' mm'],['坡底累计径流',fmt(t.runoff)+' mm（'+fmt(t.runoff*a.metadata.areaM2,1)+' L）'],['坡底输出泥沙',fmt(t.sediment)+' g/m²（'+fmt(t.sediment*a.metadata.areaM2,1)+' g）'],['坡面剥离 / 坡内沉积',fmt(t.detachment)+' / '+fmt(t.deposition)+' g/m²'],['开始产流',t.runoffStart===null?'本次未产流':fmt(t.runoffStart,2)+' min'],['峰值出流强度',fmt(t.peakDischarge,2)+' mm/h'],['剩余地表水 / 悬移存量',fmt(t.surfaceWater,4)+' mm / '+fmt(t.suspended,4)+' g/m²']];
+    const rows=[['课题 / 批次',(r.group||'未分组')+' / '+(r.batchLabel||'无批次')],['状态',r.deletedAt?'回收站（可恢复）':'使用中'],['土壤预设',M.SOILS[p.soil].label],['坡度 / 雨强 / 历时 / 覆盖',p.slope+'° / '+p.rain+' mm/h / '+p.duration+' min / '+p.cover+'%'],['人为扰动 / 治理措施',disturbanceName(p)+' / '+practiceName(p)],['实际坡长',a.metadata.slopeLengthM?fmt(a.metadata.slopeLengthM,2)+' m（参与水流剥离计算）':'旧模型未计入坡长因子'],['统计截至',fmt(a.series.at(-1).time,1)+' min（降雨后 '+a.metadata.recessionMinutes+' min）'],['降雨 / 入渗',fmt(t.rainfall)+' / '+fmt(t.infiltration)+' mm'],['坡底累计径流',fmt(t.runoff)+' mm（'+fmt(t.runoff*a.metadata.areaM2,1)+' L）'],['坡底输出泥沙',fmt(t.sediment)+' g/m²（'+fmt(t.sediment*a.metadata.areaM2,1)+' g）'],['坡面剥离 / 坡内沉积',fmt(t.detachment)+' / '+fmt(t.deposition)+' g/m²'],['开始产流',t.runoffStart===null?'本次未产流':fmt(t.runoffStart,2)+' min'],['峰值出流强度',fmt(t.peakDischarge,2)+' mm/h'],['剩余地表水 / 悬移存量',fmt(t.surfaceWater,4)+' mm / '+fmt(t.suspended,4)+' g/m²']];
     $('record-detail').innerHTML='<div class="table-scroll"><table><tbody>'+rows.map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>').join('')+'</tbody></table></div><div class="balance">水量收支残差 '+a.balance.water.toExponential(2)+' mm<br>泥沙收支残差 '+a.balance.sediment.toExponential(2)+' g/m²</div><p>模型版本：'+esc(r.version)+'。结果为教学模拟，参数未经实测校准。'+(a.metadata.recessionTruncated?'本组在计算结束时仍有剩余水沙，不能把累计输出当作无限时间后的最终总量。':'')+'</p>';
     $('record-detail').innerHTML+='<p class="snapshot-origin">'+esc(r.legacy?r.legacy.reason:'完整结果快照：回放和导出均使用保存的数值，不自动重算。')+'</p>'+
       (r.parentId?'<p>来源记录：'+esc(r.parentId)+'</p>':'')+
@@ -233,21 +263,21 @@
   function csv(rows){return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');}
   function exportAll() {
     if(!records.length)return;
-    const head=['记录','课题','批次','模型版本','创建时间','土壤','坡度_deg','雨强_mm_h','历时_min','覆盖_pct','截至_min','降雨_mm','入渗_mm','径流_mm','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2','水收支残差_mm','泥沙收支残差_g_m2'];
-    const rows=activeRecords().slice().reverse().map(r=>{const a=result(r),p=a.params,t=a.totals;return[r.label,r.group,r.batchLabel,r.version,r.created,M.SOILS[p.soil].label,p.slope,p.rain,p.duration,p.cover,a.series.at(-1).time,t.rainfall,t.infiltration,t.runoff,t.sediment,t.detachment,t.deposition,t.surfaceWater,t.suspended,a.balance.water,a.balance.sediment];});
+    const head=['记录','课题','批次','模型版本','创建时间','土壤','坡度_deg','坡长_m','雨强_mm_h','历时_min','覆盖_pct','人为扰动','治理措施','截至_min','降雨_mm','入渗_mm','径流_mm','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2','水收支残差_mm','泥沙收支残差_g_m2'];
+    const rows=activeRecords().slice().reverse().map(r=>{const a=result(r),p=a.params,t=a.totals;return[r.label,r.group,r.batchLabel,r.version,r.created,M.SOILS[p.soil].label,p.slope,a.metadata.slopeLengthM??'',p.rain,p.duration,p.cover,disturbanceName(p),practiceName(p),a.series.at(-1).time,t.rainfall,t.infiltration,t.runoff,t.sediment,t.detachment,t.deposition,t.surfaceWater,t.suspended,a.balance.water,a.balance.sediment];});
     download('水土流失_实验汇总.csv',csv([head,...rows]),'text/csv;charset=utf-8');
   }
   function exportSeries() {
     if(!detailRecord)return;const a=result(detailRecord),keys=['time','rainfall','infiltration','runoff','discharge','sediment','detachment','deposition','surfaceWater','suspended'];
     const header=['时间_min','降雨_mm','入渗_mm','径流_mm','出流强度_mm_h','输出泥沙_g_m2','剥离_g_m2','沉积_g_m2','剩余水_mm','悬移存量_g_m2'];
-    const p=a.params,meta=[detailRecord.label,detailRecord.version,detailRecord.created,M.SOILS[p.soil].label,p.slope,p.rain,p.duration,p.cover];
-    const metaHead=['记录','模型版本','创建时间','土壤','坡度_deg','雨强_mm_h','历时_min','覆盖_pct'];
+    const p=a.params,meta=[detailRecord.label,detailRecord.version,detailRecord.created,M.SOILS[p.soil].label,p.slope,a.metadata.slopeLengthM??'',p.rain,p.duration,p.cover,disturbanceName(p),practiceName(p)];
+    const metaHead=['记录','模型版本','创建时间','土壤','坡度_deg','坡长_m','雨强_mm_h','历时_min','覆盖_pct','人为扰动','治理措施'];
     download('水土流失_时间序列.csv',csv([[...metaHead,...header],...a.series.map(s=>[...meta,...keys.map(k=>s[k])])]),'text/csv;charset=utf-8');
   }
   function exportReport(){
     const list=selectedRecords();if(!list.length)return;const analysis=analyze(list);
-    const lines=['# 水土流失虚拟实验记录','','说明：未校准教学模型。以下使用保存的结果快照，未重新计算。','','## 实验条件与结果','','|组别|模型版本|土壤|坡度°|雨强mm/h|历时min|覆盖%|径流mm|输出泥沙g/m²|峰值mm/h|截至min|','|---|---|---|---|---|---|---|---|---|---|---|'];
-    list.forEach((r,i)=>{const a=result(r),p=a.params,t=a.totals;lines.push('|'+[i+1,r.version.replace(/\|/g,'/'),M.SOILS[p.soil].label,p.slope,p.rain,p.duration,p.cover,fmt(t.runoff),fmt(t.sediment),fmt(t.peakDischarge),fmt(a.series.at(-1).time,1)].join('|')+'|');});
+    const lines=['# 水土流失虚拟实验记录','','说明：未校准教学模型。以下使用保存的结果快照，未重新计算。','','## 实验条件与结果','','|组别|模型版本|土壤|坡度°|坡长m|雨强mm/h|历时min|覆盖%|人为扰动|治理措施|径流mm|输出泥沙g/m²|峰值mm/h|截至min|','|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    list.forEach((r,i)=>{const a=result(r),p=a.params,t=a.totals;lines.push('|'+[i+1,r.version.replace(/\|/g,'/'),M.SOILS[p.soil].label,p.slope,a.metadata.slopeLengthM?fmt(a.metadata.slopeLengthM,1):'旧版未计入',p.rain,p.duration,p.cover,disturbanceName(p),practiceName(p),fmt(t.runoff),fmt(t.sediment),fmt(t.peakDischarge),fmt(a.series.at(-1).time,1)].join('|')+'|');});
     lines.push('','## 我的探究记录');
     list.forEach((r,i)=>{
       const a=result(r);lines.push('','### 组 '+(i+1)+' · '+r.label,'','记录ID：'+r.id,'创建时间：'+r.created,'课题：'+(r.group||'未分组'),'批次：'+(r.batchLabel||'无批次'),'模型版本：'+r.version,
@@ -257,7 +287,7 @@
         '水量收支残差 '+a.balance.water.toExponential(2)+' mm；泥沙收支残差 '+a.balance.sediment.toExponential(2)+' g/m²。');
       R.NOTE_KEYS.forEach((k,j)=>lines.push('','**'+['研究问题','实验前预测与理由','我的观察','支持判断的数据','可能机制及待验证之处','下一轮实验'][j]+'**',r.notes[k]||'（未填写）'));
     });
-    lines.push('','## 规则指导（不是大模型回答）','',analysis.summary,'',...analysis.observations.map(x=>'- '+x),'',...analysis.warnings.map(x=>'- 注意：'+x),'','## 模型边界','','参数为教学假设，未经实测校准。100%覆盖导致剥离为零是模型中的强简化，不能推断现实植被可以完全消除侵蚀。计算结束时可能仍有水沙存量，不代表无限时间后的最终输出。模型内的趋势不能代替真实观测证据。','','## 继续追问','',...analysis.questions.map(x=>'- '+x));
+    lines.push('','## 规则指导（不是大模型回答）','',analysis.summary,'',...analysis.observations.map(x=>'- '+x),'',...analysis.warnings.map(x=>'- 注意：'+x),'','## 模型边界','','参数为教学假设，未经实测校准。坡长、人为扰动和治理措施的系数不代表真实工程效果。0°时可有雨滴剥离但模型没有横向排水出口；100%覆盖导致剥离为零也是强简化。计算结束时可能仍有水沙存量，不代表无限时间后的最终输出。模型内的趋势不能代替真实观测证据。','','## 继续追问','',...analysis.questions.map(x=>'- '+x));
     download('水土流失_实验报告.md',lines.join('\n'),'text/markdown;charset=utf-8');
   }
   function exportBackup(list,name){download(name,JSON.stringify(R.encode(list)), 'application/json');if(sharedMode&&list.length>=activeRecords().length)pendingSave=false;}
@@ -280,7 +310,7 @@
     c.restore();
 
     const x1=w*.10,x2=w*.725,dx=w*(compact?.115:.105),dy=-h*.18;
-    const frontY=h*(.635-.195*p.slope/35),endY=h*.665,depth=h*.165;
+    const frontY=h*(.63-.27*p.slope/60),endY=h*.665,depth=h*.165;
     const A=[x1,frontY],B=[x2,endY],C=[x2+dx,endY+dy],D=[x1+dx,frontY+dy];
     const topAt=(u,v)=>[x1+(x2-x1)*u+dx*v,frontY+(endY-frontY)*u+dy*v];
     const soilColors={
@@ -312,6 +342,21 @@
       const u=((i*61+23)%97)/97,v=((i*37+17)%101)/101,P=topAt(u,v);
       c.fillStyle=i%3?'rgba(106,78,53,.15)':'rgba(255,241,200,.3)';
       c.beginPath();c.arc(P[0],P[1],(.45+i%3*.25)*scale,0,Math.PI*2);c.fill();
+    }
+    if(p.disturbance&&p.disturbance!=='none'){
+      const marks=p.disturbance==='heavy'?26:12;
+      c.strokeStyle='rgba(100,70,48,.47)';c.lineWidth=1.4*scale;
+      for(let i=0;i<marks;i++){const pt=topAt(.06+((i*29)%37)/40,.12+((i*19)%31)/40);c.beginPath();c.moveTo(pt[0]-3*scale,pt[1]);c.lineTo(pt[0]+4*scale,pt[1]+2*scale);c.stroke();}
+    }
+    if(p.practice==='contour'||p.practice==='terrace'){
+      c.strokeStyle=p.practice==='terrace'?'rgba(93,126,68,.85)':'rgba(94,119,68,.7)';
+      c.lineWidth=(p.practice==='terrace'?4:2)*scale;c.lineCap='round';
+      for(const u of [.3,.57,.83]){const P=topAt(u,.08),Q=topAt(u,.94);c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.stroke();}
+      c.lineCap='butt';
+    }
+    if(p.practice==='buffer'){
+      c.strokeStyle='rgba(55,112,68,.87)';c.lineWidth=5*scale;c.lineCap='round';
+      const P=topAt(.93,.04),Q=topAt(.93,.96);c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.stroke();c.lineCap='butt';
     }
     const planted=Math.round(p.cover*.68);
     for(let i=0;i<planted;i++){
@@ -471,7 +516,7 @@
     list.forEach((r,i)=>{
       const y=chartH+120+i*60,p=r.params,a=result(r),sample=W.readAt(a,cursorTime);
       c.fillStyle=colors[i];c.fillRect(35,y-12,12,12);c.fillStyle='#304c3b';c.font='16px "Microsoft YaHei",sans-serif';
-      c.fillText('组'+(i+1)+' · '+r.label+' · '+(r.group||'未分组')+' · '+M.SOILS[p.soil].label+' '+p.slope+'° / '+p.rain+' mm/h / '+p.duration+' min / 覆盖'+p.cover+'%',58,y,w-95);
+      c.fillText('组'+(i+1)+' · '+r.label+' · '+(r.group||'未分组')+' · '+M.SOILS[p.soil].label+' '+p.slope+'° / '+p.rain+' mm/h / '+p.duration+' min / 覆盖'+p.cover+'% / '+disturbanceName(p)+' / '+practiceName(p),58,y,w-95);
       c.fillStyle='#62725a';c.font='13px "Microsoft YaHei",sans-serif';
       const text=sample?'采样 '+fmt(sample.time,3)+' min：出流 '+fmt(sample.discharge,4)+' mm/h；径流 '+fmt(sample.runoff,4)+' mm；泥沙 '+fmt(sample.sediment,4)+' g/m²':'请求时刻超过本组计算终点，不外推读数';
       c.fillText(text+' · 模型 '+r.version,58,y+23,w-95);
@@ -501,7 +546,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.4.1.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.5.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });

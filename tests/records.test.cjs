@@ -42,7 +42,9 @@ test('invalid snapshot batch is rejected before any existing records change',()=
     r=>r.result.totals.sediment+=1,r=>r.result.series[1].time=0,
     r=>r.result.metadata.version='wrong',r=>delete r.params.rain,
     r=>delete r.result.metadata.simulationDurationMinutes,r=>r.result.metadata.remainingSuspendedGm2+=1,
-    r=>r.params.rain=61,r=>r.result.series[2].rainfall=null
+    r=>r.params.rain=61,r=>r.result.series[2].rainfall=null,
+    r=>r.result.metadata.slopeLengthM+=1,
+    r=>r.result.metadata.practiceEffects.flow=0
   ]){const r=clone(a);mutate(r);assert.throws(()=>R.validate(r));}
 });
 test('capacity is checked after duplicate removal; recomputation gets a new linked ID',()=>{
@@ -75,4 +77,17 @@ test('identical legacy entries remain separate and can be re-imported without du
   const first=R.decode(source).records,second=R.decode(source).records;
   assert.equal(first.length,2);assert.notEqual(first[0].id,first[1].id);
   assert.equal(R.merge(first,second).duplicates,2);
+});
+
+test('old complete snapshots retain their original parameters and values without recomputation',()=>{
+  const old=clone(R.create(M.DEFAULTS,'旧版完整记录',{}));
+  for(const p of [old.params,old.result.params]){delete p.disturbance;delete p.practice;}
+  old.version=old.result.metadata.version='0.2.0-teaching';
+  for(const key of ['slopeLengthM','slopeLengthFactor','disturbanceEffects','practiceEffects'])delete old.result.metadata[key];
+  const originalRunoff=old.result.totals.runoff;
+  const restored=R.decode({schema:3,records:[old]}).records[0];
+  assert.deepEqual(restored.params,old.params);
+  assert.equal(restored.result.totals.runoff,originalRunoff);
+  assert.equal(restored.version,'0.2.0-teaching');
+  assert.equal(restored.params.practice,undefined);
 });

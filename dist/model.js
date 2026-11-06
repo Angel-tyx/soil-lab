@@ -5,7 +5,7 @@
   else root.SoilModel = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  var VERSION = '0.2.0-teaching';
+  var VERSION = '0.3.0-teaching';
   var SOILS = Object.freeze({
     sand: Object.freeze({ label: '砂土', initialInfiltration: 80, finalInfiltration: 35, decay: 3,
       splash: 0.24, flow: 0.22, criticalShear: 0.35, settling: 0.55,
@@ -17,8 +17,21 @@
       splash: 0.12, flow: 0.10, criticalShear: 1.20, settling: 0.07,
       description: '教学预设：入渗较慢，黏聚性使剥离较困难。' })
   });
-  var DEFAULTS = Object.freeze({ soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30 });
-  var LIMITS = Object.freeze({ slope: [0, 35], rain: [0, 120], duration: [5, 90], cover: [0, 100] });
+  // Multipliers are transparent teaching assumptions, not measured effectiveness rates.
+  var DISTURBANCES = Object.freeze({
+    none: Object.freeze({label:'无额外扰动', infiltration:1, splash:1, flow:1}),
+    light: Object.freeze({label:'轻度扰动', infiltration:.85, splash:1.15, flow:1.2}),
+    heavy: Object.freeze({label:'重度扰动', infiltration:.65, splash:1.35, flow:1.55})
+  });
+  var PRACTICES = Object.freeze({
+    none: Object.freeze({label:'无治理措施', infiltration:1, routing:1, splash:1, flow:1, settling:1}),
+    contour: Object.freeze({label:'等高耕作', infiltration:1.08, routing:.78, splash:.96, flow:.68, settling:1.12}),
+    terrace: Object.freeze({label:'梯田', infiltration:1.15, routing:.58, splash:.95, flow:.48, settling:1.3}),
+    buffer: Object.freeze({label:'坡脚植被缓冲带', infiltration:1.05, routing:.88, splash:1, flow:.9, settling:1.9})
+  });
+  var DEFAULTS = Object.freeze({ soil: 'loam', slope: 15, rain: 60, duration: 30, cover: 30,
+    disturbance: 'none', practice: 'none' });
+  var LIMITS = Object.freeze({ slope: [0, 60], rain: [0, 120], duration: [5, 90], cover: [0, 100] });
   var UNITS = Object.freeze({ time: 'min', rainfall: 'mm', infiltration: 'mm', runoff: 'mm',
     discharge: 'mm/h', sediment: 'g/m²', detachment: 'g/m²', deposition: 'g/m²',
     surfaceWater: 'mm', suspended: 'g/m²', rainIntensity: 'mm/h', infiltrationRate: 'mm/h' });
@@ -35,6 +48,8 @@
       p[key] = Object.prototype.hasOwnProperty.call(input, key) ? input[key] : DEFAULTS[key];
     });
     if (typeof p.soil !== 'string' || !Object.prototype.hasOwnProperty.call(SOILS, p.soil)) throw new RangeError('未知土壤预设');
+    if (typeof p.disturbance !== 'string' || !Object.prototype.hasOwnProperty.call(DISTURBANCES, p.disturbance)) throw new RangeError('未知人为扰动预设');
+    if (typeof p.practice !== 'string' || !Object.prototype.hasOwnProperty.call(PRACTICES, p.practice)) throw new RangeError('未知治理措施预设');
     Object.keys(LIMITS).forEach(function (key) { finiteNumber(p[key], key, LIMITS[key][0], LIMITS[key][1]); });
     return p;
   }
@@ -52,11 +67,15 @@
     var recessionMinutes = options.recessionMinutes == null ? 15 : finiteNumber(options.recessionMinutes, 'recessionMinutes', 0, 60);
     var sampleSeconds = options.sampleSeconds == null ? 10 : finiteNumber(options.sampleSeconds, 'sampleSeconds', 0.25, 60);
     var soil = SOILS[p.soil], cover = p.cover / 100;
-    var infiltrationFactor = 1 + 0.3 * cover;
+    var disturbance = DISTURBANCES[p.disturbance], practice = PRACTICES[p.practice];
+    var infiltrationFactor = (1 + 0.3 * cover) * disturbance.infiltration * practice.infiltration;
     var slopeRadians = p.slope * Math.PI / 180;
+    // A fixed 20 m horizontal projection becomes a longer surface path as slope increases.
+    var slopeLengthM = 20 / Math.cos(slopeRadians);
+    var lengthFactor = Math.sqrt(slopeLengthM / 20);
     // Conceptual linear surface-water reservoir; not a Manning solver.
-    var routingK = p.slope === 0 ? 0 : Math.sqrt(Math.tan(slopeRadians) / Math.tan(Math.PI / 12)) / (4 + 8 * cover);
-    var settleK = soil.settling * (1 + 2 * cover);
+    var routingK = p.slope === 0 ? 0 : Math.sqrt(Math.tan(slopeRadians) / Math.tan(Math.PI / 12)) / (4 + 8 * cover) * practice.routing;
+    var settleK = soil.settling * (1 + 2 * cover) * practice.settling;
     var rainSeconds = p.duration * 60, endSeconds = rainSeconds + recessionMinutes * 60;
     var timeSeconds = 0, nextSample = sampleSeconds, equivalentMinutes = 0;
     var rainfall = 0, infiltration = 0, runoff = 0, water = 0;
@@ -102,8 +121,8 @@
       if (firstRunoff === null && runoff > 0.001) firstRunoff = (timeSeconds + stepSeconds) / 60;
       peakDischarge = Math.max(peakDischarge, discharge);
       var shear = 9810 * beforeRouting / 1000 * Math.sin(slopeRadians);
-      var splashRate = soil.splash * Math.pow(rainRate, 1.4) * Math.pow(1 - cover, 1.4) * Math.exp(-beforeRouting / 5);
-      var flowRate = leavingWater > 0 ? soil.flow * Math.max(0, shear - soil.criticalShear) * Math.pow(1 - cover, 1.2) : 0;
+      var splashRate = soil.splash * disturbance.splash * practice.splash * Math.pow(rainRate, 1.4) * Math.pow(1 - cover, 1.4) * Math.exp(-beforeRouting / 5);
+      var flowRate = leavingWater > 0 ? soil.flow * disturbance.flow * practice.flow * lengthFactor * Math.max(0, shear - soil.criticalShear) * Math.pow(1 - cover, 1.2) : 0;
       var detached = Math.min(Math.max(0, 6000 - detachment), (splashRate + flowRate) * dt);
       detachment += detached;
       suspended += detached;
@@ -142,6 +161,9 @@
       metadata: { version: VERSION, kind: 'uncalibrated-teaching-model', calibrated: false,
         parameterBasis: '全部数值均为教学演示假设，未依据特定地点观测数据校准。',
         areaM2: 100, horizontalLengthM: 20, widthM: 5,
+        slopeLengthM: slopeLengthM, slopeLengthFactor: lengthFactor,
+        disturbanceEffects: {infiltration:disturbance.infiltration,splash:disturbance.splash,flow:disturbance.flow},
+        practiceEffects: {infiltration:practice.infiltration,routing:practice.routing,splash:practice.splash,flow:practice.flow,settling:practice.settling},
         dtSeconds: dtSeconds, sampleSeconds: sampleSeconds,
         rainfallDurationMinutes: p.duration, recessionMinutes: recessionMinutes,
         simulationDurationMinutes: endSeconds / 60,
@@ -151,6 +173,8 @@
         limitations: [
           '单一均匀坡面集总模型，不求解空间流场、细沟发育、饱和产流或沟蚀。',
           '坡面水平投影面积为100 m²；结果按该面积归一化。',
+          '坡长由20 m水平投影和坡度推算，只作为水流剥离的经验放大项；不求解坡面空间汇流。60°仅用于边界探索，不适合直接设计梯田等工程。',
+          '人为扰动和治理措施由教学假设倍率模拟；不同地点、施工质量与维护状况下效果可能不同，不能用于工程效果承诺。',
           '覆盖被简化为提高入渗能力、减慢出流、降低剥离并加快沉降；并非普适经验规律。',
           '泥沙采用充分混合池和一阶沉降，未分粒级或施加输沙能力方程，也不模拟沉积物再次剥离。',
           '累计剥离量 = 坡内累计沉积量 + 坡底累计输出量 + 结束时水中存量。',
@@ -160,7 +184,8 @@
       }
     };
   }
-  return Object.freeze({ VERSION: VERSION, SOILS: SOILS, DEFAULTS: DEFAULTS, LIMITS: LIMITS,
+  return Object.freeze({ VERSION: VERSION, SOILS: SOILS, DISTURBANCES: DISTURBANCES,
+    PRACTICES: PRACTICES, DEFAULTS: DEFAULTS, LIMITS: LIMITS,
     UNITS: UNITS, normalize: normalize, simulate: simulate });
 });
 

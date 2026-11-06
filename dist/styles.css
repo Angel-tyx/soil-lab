@@ -40,6 +40,28 @@
 .scene-label.bottom-left{left:12px}.scene-label.bottom-right{right:12px}
 .scene-label.bottom-left span{color:#758e80}
 .status-tag{font-size:10px}
+
+.soil-properties{display:grid;gap:5px;margin-top:11px;padding:10px 11px;border:1px solid #dce5d6;border-radius:9px;background:#f7f9f1;color:#596d5d;font-size:9px;line-height:1.55}
+.soil-properties strong{font-size:10px;color:#365942}.soil-properties small{font-size:8px;color:#798878}
+.select-field{margin-bottom:17px}.select-field label{display:block;font-weight:600;font-size:11px;margin-bottom:7px}
+.select-field select{width:100%;border:1px solid #d9e3d5;border-radius:9px;background:#f8faf4;color:#344f3f;padding:9px 11px;font-size:11px}
+.select-field .field-note{margin-top:5px}
+.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric strong{font-size:23px}
+.scenario-impact{margin:0 0 16px;padding-bottom:11px}
+.scenario-impact .panel-heading{padding:16px 20px 9px}
+.impact-list{display:grid;gap:10px;padding:0 15px}
+.impact-list article{background:#f5f8ef;border:1px solid #e1e9db;border-radius:10px;padding:12px 14px}
+.impact-list h3{font-size:12px;margin:0 0 2px}.impact-list p{font-size:9px;color:#72816e;margin:0 0 9px}
+.impact-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.impact-measures>div{border-top:1px solid #dce5d6;padding-top:6px;min-width:0}
+.impact-measures span{display:block;color:#6e806b;font-size:9px}
+.impact-measures strong{display:block;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.impact-measures strong small{font-size:8px;font-weight:400}
+.impact-measures em{display:block;color:#3e7958;font-style:normal;font-size:10px}
+.impact-note{font-size:9px;line-height:1.7;color:#7d8976;margin:10px 19px 1px}
+@media(max-width:1150px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.impact-measures{grid-template-columns:1fr}.impact-measures>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}}
+@media(max-width:580px){.controls .select-field,.controls .warning{grid-column:1/-1;margin:0}.soil-properties{grid-template-columns:1fr}.metric strong{font-size:22px}}
 .share-banner{padding:18px 24px;background:#e6eee0;border:1px solid #c5d3bb;border-radius:12px;margin:24px 0;font-size:13px;line-height:1.8}.share-banner p{margin:5px 0 0}.share-banner[hidden]{display:none}.share-check{display:flex;align-items:center;gap:8px;font-size:13px}.share-list{font-size:12px;line-height:1.9;max-height:140px;overflow:auto;overflow-wrap:anywhere;background:#eff3e7;padding:12px;border-radius:8px}#share-dialog p{font-size:12px;line-height:1.9}#share-dialog{width:min(630px,92vw)}
 @media(max-width:800px){.record-filters{grid-template-columns:1fr 1fr}.project-field{flex-wrap:wrap}.record-tools{padding:18px}.read-controls{padding:14px}.batch-actions .button{padding:9px;font-size:11px}}
 @media(max-width:580px){.record-filters{grid-template-columns:1fr 1fr;gap:12px}.record-filters label:first-child{grid-column:1/-1}.batch-actions input{flex-basis:100%;max-width:none}.read-controls label{width:100%;min-width:0}.read-controls .button{width:100%}.project-field input{flex-basis:100%;max-width:none}}

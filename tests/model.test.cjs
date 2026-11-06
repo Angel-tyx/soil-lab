@@ -59,10 +59,12 @@ test('supply below final infiltration capacity infiltrates entirely', () => {
   checkConservation(result);
 });
 
-test('zero slope has no gravity drainage; remaining storage is reported at cutoff', () => {
+test('zero slope may detach soil while no gravity drainage reaches the outlet', () => {
   const result = model.simulate({ soil: 'clay', rain: 120, duration: 90, cover: 0, slope: 0 });
   assert.equal(result.totals.runoff, 0);
   assert.equal(result.totals.sediment, 0);
+  assert.ok(result.totals.detachment > 0);
+  assert.ok(result.totals.deposition + result.totals.suspended > 0);
   assert.ok(result.totals.surfaceWater > 0);
   assert.equal(result.metadata.recessionTruncated, true);
   close(result.metadata.remainingSurfaceWaterMm, result.totals.surfaceWater);
@@ -121,12 +123,36 @@ test('2 s, 1 s and 0.5 s steps converge for representative and intense-rain case
 });
 
 test('invalid physical values and unsafe numerical options are rejected', () => {
-  const badInputs = [{ soil: ['sand'] }, { soil: 'unknown' }, { slope: -1 }, { slope: 36 }, { rain: -1 }, { rain: 121 },
+  const badInputs = [{ soil: ['sand'] }, { soil: 'unknown' }, { slope: -1 }, { slope: 61 }, { rain: -1 }, { rain: 121 },
     { duration: 0 }, { duration: 91 }, { cover: -1 }, { cover: 101 }, { rain: NaN },
-    { rain: Infinity }, { rain: '60' }, { cover: null }];
+    { rain: Infinity }, { rain: '60' }, { cover: null }, { disturbance:'unknown' }, { practice:'unknown' }];
   for (const input of badInputs) assert.throws(() => model.simulate(input), RangeError);
   assert.throws(() => model.simulate([]), TypeError);
   for (const options of [{ dtSeconds: 0 }, { dtSeconds: 11 }, { sampleSeconds: 0 }, { recessionMinutes: -1 }])
     assert.throws(() => model.simulate({}, options), RangeError);
+});
+
+test('derived slope length is reported and raises flow detachment at steep angles', () => {
+  const flat=model.simulate({slope:0}),moderate=model.simulate({slope:15}),steep=model.simulate({slope:60});
+  close(flat.metadata.slopeLengthM,20);
+  close(steep.metadata.slopeLengthM,40);
+  close(steep.metadata.slopeLengthFactor,Math.sqrt(2));
+  assert.ok(steep.totals.detachment>moderate.totals.detachment);
+  checkConservation(steep);
+});
+
+test('management and disturbance scenarios preserve balances and show explicit model effects', () => {
+  const base=model.simulate({}),heavy=model.simulate({disturbance:'heavy'});
+  assert.ok(heavy.totals.runoff>base.totals.runoff);
+  assert.ok(heavy.totals.sediment>base.totals.sediment);
+  for(const practice of ['contour','terrace','buffer']){
+    const run=model.simulate({practice});
+    assert.ok(run.totals.sediment<base.totals.sediment,practice);
+    assert.ok(run.totals.runoff<base.totals.runoff,practice);
+    checkConservation(run);
+  }
+  for(const disturbance of ['none','light','heavy'])
+    for(const practice of ['none','contour','terrace','buffer'])
+      for(const slope of [0,60])checkConservation(model.simulate({disturbance,practice,slope,rain:120,cover:0,duration:90}));
 });
 

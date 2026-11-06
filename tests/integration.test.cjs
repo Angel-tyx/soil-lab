@@ -7,8 +7,8 @@ const tutor = require('../dist/tutor.js');
 const completed = new Map(tutor.TASKS.map(task => [task.id, task.runs.map(params => model.simulate(params))]));
 const allText = result => [result.summary, ...result.observations, ...result.questions, ...result.warnings].join('\n');
 
-test('all three learning tasks run with valid, reproducible conditions and honest metadata', () => {
-  assert.deepEqual([...completed.values()].map(runs => runs.length), [3, 3, 9]);
+test('all five learning tasks run with valid, reproducible conditions and honest metadata', () => {
+  assert.deepEqual([...completed.values()].map(runs => runs.length), [3, 3, 9, 4, 3]);
   for (const task of tutor.TASKS) {
     const runs = completed.get(task.id);
     assert.equal(new Set(runs.map(run => JSON.stringify(run.params))).size, runs.length);
@@ -36,6 +36,8 @@ test('the task questions can generate their own matching plans, without mutable 
     plan.runs[0].slope = 99;
     assert.notEqual(task.runs[0].slope, 99);
   }
+  assert.equal(tutor.plan('过度放牧带来什么变化？').taskId,'disturbance');
+  assert.equal(tutor.plan('梯田能改善坡底泥沙输出吗？').taskId,'practice');
   assert.equal(tutor.plan('什么时候吃午饭？').matched, false);
 });
 
@@ -65,6 +67,18 @@ test('complete soil-rain factorial is distinguished from confounded conditions',
   const altered = runs.slice();
   altered[0] = model.simulate({...altered[0].params, duration: 60});
   assert.match(tutor.analyze(altered).summary, /多个条件/);
+});
+
+test('measure and disturbance comparisons report simulated numbers without treating them as field evidence',()=>{
+  for(const id of ['practice','disturbance']){
+    const report=tutor.analyze(completed.get(id));
+    assert.match(report.summary,/只有.*发生变化/);
+    assert.ok(report.observations.some(text=>/由 .* 变为 .* mm/.test(text)));
+    assert.ok(report.warnings.some(text=>text.includes('教学假设')));
+    assert.ok(!report.warnings.some(text=>text.includes('同时变化的条件')));
+  }
+  const slope=tutor.analyze(completed.get('slope'));
+  assert.ok(slope.warnings.some(text=>text.includes('实际坡长随坡度一起变化')));
 });
 
 test('analysis cites supplied numbers and calculates differences rather than inventing results', () => {
