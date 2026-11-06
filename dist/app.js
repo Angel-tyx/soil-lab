@@ -488,59 +488,61 @@
       }
       c.restore();
     }
-    // The full downhill edge is a metal gutter. A transparent sampling box is
-    // mounted directly at its low corner; there is no disconnected cup or line.
-    const channel=12*scale;
-    path(c,[[B[0]-4*scale,B[1]-6*scale],[C[0]-4*scale,C[1]-6*scale],
-      [C[0]+channel,C[1]+7*scale],[B[0]+channel,B[1]+7*scale]],'#68736c');
-    path(c,[[B[0]+1*scale,B[1]-2*scale],[C[0]+1*scale,C[1]-2*scale],
-      [C[0]+8*scale,C[1]+4*scale],[B[0]+8*scale,B[1]+4*scale]],'#334e4c');
-    c.strokeStyle='rgba(228,234,215,.8)';c.lineWidth=1.4*scale;
-    c.beginPath();c.moveTo(B[0]-4*scale,B[1]-6*scale);c.lineTo(C[0]-4*scale,C[1]-6*scale);c.stroke();
-    if(s&&s.discharge>.001){
-      c.strokeStyle='rgba(145,171,150,.72)';c.lineWidth=(2+Math.min(2,s.discharge/45))*scale;
-      c.beginPath();c.moveTo(B[0]+4*scale,B[1]+1*scale);c.lineTo(C[0]+4*scale,C[1]+1*scale);c.stroke();
-    }
-    const boxX=B[0]+6*scale,boxY=B[1]+8*scale,boxW=w*(compact?.085:.078),boxH=h*.14;
-    const shift=[13*scale,-8*scale];
-    const F0=[boxX,boxY],F1=[boxX+boxW,boxY+4*scale];
-    const F2=[boxX+boxW-4*scale,boxY+boxH],F3=[boxX+2*scale,boxY+boxH-4*scale];
-    const back=pt=>[pt[0]+shift[0],pt[1]+shift[1]];
-    const R0=back(F0),R1=back(F1),R2=back(F2);
-    c.fillStyle='rgba(44,70,64,.15)';c.beginPath();c.ellipse(boxX+boxW*.68,boxY+boxH+4*scale,boxW*.76,4*scale,0,0,Math.PI*2);c.fill();
-    const sideGlass=c.createLinearGradient(F1[0],F1[1],R2[0],R2[1]);
-    sideGlass.addColorStop(0,'rgba(190,220,207,.83)');sideGlass.addColorStop(1,'rgba(76,130,116,.74)');
-    path(c,[F1,R1,R2,F2],sideGlass);
-    const frontGlass=c.createLinearGradient(F0[0],F0[1],F2[0],F2[1]);
-    frontGlass.addColorStop(0,'rgba(247,252,242,.86)');frontGlass.addColorStop(1,'rgba(179,210,196,.63)');
-    path(c,[F0,F1,F2,F3],frontGlass);
+    // The open collector shares the entire B-C outlet edge with the soil plot.
+    // Its long outside glass wall exposes illustrative water and sediment layers.
+    const reach=w*(compact?.075:.09),lip=7*scale,tankDepth=h*.15;
+    const O0=[B[0]+reach,B[1]+lip],O1=[C[0]+reach,C[1]+lip];
+    const down=pt=>[pt[0],pt[1]+tankDepth];
+    const B2=down(B),C2=down(C),O02=down(O0),O12=down(O1);
+    c.fillStyle='rgba(44,70,64,.13)';c.beginPath();
+    c.ellipse((O02[0]+O12[0])/2,(O02[1]+O12[1])/2+5*scale,
+      reach+dx*.65,5*scale,-.04,0,Math.PI*2);c.fill();
+    path(c,[B,C,O1,O0],'rgba(68,105,97,.49)');
+    path(c,[[B[0]+3*scale,B[1]+1*scale],[C[0]+3*scale,C[1]+1*scale],
+      [O1[0]-3*scale,O1[1]-1*scale],[O0[0]-3*scale,O0[1]-1*scale]],'rgba(39,82,80,.43)');
+    path(c,[B,B2,O02,O0],'rgba(204,229,218,.45)');
+    path(c,[O0,O1,O12,O02],'rgba(218,238,226,.47)');
     if(s&&s.runoff>.001){
-      const fill=Math.min(.79,Math.sqrt(s.runoff/Math.max(1,p.rain*p.duration/60))*.9);
-      const frontLevel=boxY+boxH*(1-fill),rightLevel=frontLevel+3*scale;
-      const water=c.createLinearGradient(0,frontLevel,0,boxY+boxH);
-      water.addColorStop(0,'rgba(133,174,156,.72)');water.addColorStop(1,'rgba(61,121,111,.9)');
-      path(c,[[boxX+2*scale,frontLevel],[boxX+boxW-2*scale,rightLevel],
-        [F2[0]-2*scale,F2[1]-2*scale],[F3[0]+2*scale,F3[1]-2*scale]],water);
-      path(c,[[boxX+boxW-2*scale,rightLevel],back([boxX+boxW-2*scale,rightLevel]),
-        [R2[0]-2*scale,R2[1]-2*scale],[F2[0]-2*scale,F2[1]-2*scale]],'rgba(72,133,120,.56)');
-      path(c,[[boxX+2*scale,frontLevel],[boxX+boxW-2*scale,rightLevel],
-        back([boxX+boxW-2*scale,rightLevel]),back([boxX+2*scale,frontLevel])],'rgba(204,230,204,.26)');
-      if(s.sediment>.001){
-        path(c,[[F3[0]+2*scale,F3[1]-3*scale],[F2[0]-2*scale,F2[1]-3*scale],
-          [F2[0]-2*scale,F2[1]-1*scale],[F3[0]+2*scale,F3[1]-1*scale]],'rgba(151,107,73,.83)');
+      const fill=Math.min(.78,Math.max(.08,Math.sqrt(s.runoff/Math.max(1,p.rain*p.duration/60))*.82));
+      const level=tankDepth*(1-fill);
+      const Bw=[B[0],B[1]+level],Cw=[C[0],C[1]+level];
+      const Ow0=[O0[0],O0[1]+level],Ow1=[O1[0],O1[1]+level];
+      const water=c.createLinearGradient(0,O0[1]+level,0,O02[1]);
+      water.addColorStop(0,'rgba(99,175,184,.81)');water.addColorStop(1,'rgba(48,119,131,.89)');
+      path(c,[Ow0,Ow1,O12,O02],water);
+      path(c,[Bw,Ow0,O02,B2],'rgba(73,139,142,.7)');
+      path(c,[Bw,Cw,Ow1,Ow0],'rgba(167,221,221,.75)');
+      c.strokeStyle='rgba(235,251,239,.76)';c.lineWidth=1.1*scale;
+      c.beginPath();c.moveTo(...Ow0);c.lineTo(...Ow1);c.stroke();
+      c.strokeStyle='rgba(242,255,248,.57)';c.lineWidth=.9*scale;
+      for(let i=0;i<4;i++){
+        const u=.19+i*.2,x=Bw[0]+dx*u+reach*.5,y=Bw[1]+dy*u+lip*.48;
+        c.beginPath();c.ellipse(x,y,(3+i%2)*scale,1.1*scale,-.1,0,Math.PI);c.stroke();
       }
     }
-    path(c,[F0,F1,R1,R0],'rgba(80,111,100,.77)');
-    path(c,[[F0[0]+3*scale,F0[1]+1*scale],[F1[0]-3*scale,F1[1]+1*scale],
-      [R1[0]-3*scale,R1[1]+2*scale],[R0[0]+3*scale,R0[1]+2*scale]],'rgba(48,78,70,.76)');
-    c.strokeStyle='rgba(66,98,89,.95)';c.lineWidth=1.6*scale;
-    c.beginPath();c.moveTo(...F0);c.lineTo(...F3);c.lineTo(...F2);c.lineTo(...F1);c.lineTo(...R1);c.lineTo(...R2);c.lineTo(...F2);c.stroke();
-    c.strokeStyle='rgba(243,250,237,.82)';c.lineWidth=1.6*scale;
-    c.beginPath();c.moveTo(boxX+5*scale,boxY+7*scale);c.lineTo(boxX+6*scale,boxY+boxH*.72);c.stroke();
-    c.strokeStyle='rgba(221,239,220,.65)';c.lineWidth=1*scale;
-    c.beginPath();c.moveTo(...F0);c.lineTo(...R0);c.lineTo(...R1);c.stroke();
-    c.font=(compact?8:10)*scale+'px "Microsoft YaHei", sans-serif';c.fillStyle='#607a76';
-    c.fillText('坡底集水盒',R1[0]+5*scale,boxY+boxH*.88);
+    if(s&&s.sediment>.001){
+      const mud=Math.min(tankDepth*.3,Math.max(4*scale,
+        tankDepth*(.07+.18*Math.sqrt(s.sediment/Math.max(1,current.totals.sediment)))));
+      const M0=[O0[0],O02[1]-mud],M1=[O1[0],O12[1]-mud];
+      const MB=[B[0],B2[1]-mud];
+      path(c,[M0,M1,O12,O02],'rgba(160,105,67,.94)');
+      path(c,[MB,M0,O02,B2],'rgba(184,125,78,.92)');
+      c.strokeStyle='rgba(237,190,130,.91)';c.lineWidth=1.15*scale;
+      c.beginPath();c.moveTo(...M0);c.lineTo(...M1);c.stroke();
+      for(let i=0;i<18;i++){
+        const u=((i*7)%19)/19,x=O0[0]+dx*u,y=O02[1]+dy*u-mud*(.18+((i*11)%13)/18);
+        c.fillStyle=i%3?'rgba(110,72,48,.51)':'rgba(240,194,134,.57)';
+        c.beginPath();c.arc(x,y,(.45+i%3*.18)*scale,0,Math.PI*2);c.fill();
+      }
+    }
+    path(c,[O0,O1,O12,O02],'rgba(233,250,236,.13)');
+    c.strokeStyle='rgba(50,92,87,.82)';c.lineWidth=1.5*scale;
+    c.beginPath();c.moveTo(...B);c.lineTo(...O0);c.lineTo(...O02);c.lineTo(...O12);
+    c.lineTo(...O1);c.lineTo(...C);c.moveTo(...O0);c.lineTo(...O1);c.stroke();
+    c.strokeStyle='rgba(248,255,245,.82)';c.lineWidth=1.2*scale;
+    c.beginPath();c.moveTo(O0[0]+4*scale,O0[1]+4*scale);c.lineTo(O02[0]+4*scale,O02[1]-5*scale);c.stroke();
+    c.font=(compact?8:10)*scale+'px "Microsoft YaHei", sans-serif';c.fillStyle='#4b746d';
+    c.fillText('坡底集水盒',B[0]+reach*.45,O02[1]+15*scale);
     c.setLineDash([3*scale,4*scale]);c.strokeStyle='rgba(77,102,87,.62)';c.lineWidth=1*scale;
     c.beginPath();c.moveTo(x1,frontY+depth+4*scale);c.lineTo(x1+w*.12,frontY+depth+4*scale);c.stroke();c.setLineDash([]);
     c.fillStyle='#617966';c.fillText(p.slope+'°',x1+w*.055,frontY+depth+17*scale);
@@ -657,7 +659,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.6.2.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.6.3.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });
