@@ -10,7 +10,7 @@ for(const id of ['practice','disturbance']){
     r.group=label+'教学情景';r.batchId='example-'+id;r.batchLabel=task.title+' · 模型示例';
     return r;
   });
-  const out=path.join(root,'水土流失_'+label+'对照示例_v0.6.3.html');
+  const out=path.join(root,'水土流失_'+label+'对照示例_v0.6.4.html');
   fs.writeFileSync(out,W.portable(template,records),'utf8');
   console.log(path.basename(out)+': '+records.length+'条未校准模型示例');
 }

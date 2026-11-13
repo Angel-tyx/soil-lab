@@ -70,3 +70,48 @@
 .share-banner{padding:18px 24px;background:#e6eee0;border:1px solid #c5d3bb;border-radius:12px;margin:24px 0;font-size:13px;line-height:1.8}.share-banner p{margin:5px 0 0}.share-banner[hidden]{display:none}.share-check{display:flex;align-items:center;gap:8px;font-size:13px}.share-list{font-size:12px;line-height:1.9;max-height:140px;overflow:auto;overflow-wrap:anywhere;background:#eff3e7;padding:12px;border-radius:8px}#share-dialog p{font-size:12px;line-height:1.9}#share-dialog{width:min(630px,92vw)}
 @media(max-width:800px){.record-filters{grid-template-columns:1fr 1fr}.project-field{flex-wrap:wrap}.record-tools{padding:18px}.read-controls{padding:14px}.batch-actions .button{padding:9px;font-size:11px}}
 @media(max-width:580px){.record-filters{grid-template-columns:1fr 1fr;gap:12px}.record-filters label:first-child{grid-column:1/-1}.batch-actions input{flex-basis:100%;max-width:none}.read-controls label{width:100%;min-width:0}.read-controls .button{width:100%}.project-field input{flex-basis:100%;max-width:none}}
+
+/* v0.6.4: keep the experiment controls together in a compact, readable grid. */
+.preparation{padding:0;margin-bottom:10px}
+.preparation summary{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;list-style:none;color:#315441;font-size:12px;font-weight:600}
+.preparation summary::-webkit-details-marker{display:none}
+.preparation summary::before{content:'▸';color:#78916b;font-size:12px}
+.preparation details[open] summary::before{content:'▾'}
+.preparation summary small{margin-left:auto;color:#7b8976;font-size:10px;font-weight:400}
+.preparation-body{padding:0 20px 18px}
+.preparation-body .muted{margin:0 0 12px}
+.workspace{grid-template-columns:minmax(340px,365px) minmax(0,1fr) 240px;gap:16px}
+.controls{padding-bottom:14px}
+.controls .panel-heading{padding:14px 18px 8px}
+.controls form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:0 18px}
+.controls fieldset{grid-column:1/-1;margin:0;min-width:0}
+.controls legend{margin-bottom:6px;font-size:11px}
+.controls .soil-options label>span{flex-direction:row;justify-content:center;gap:6px;padding:7px 4px;font-size:10px}
+.controls .soil-dot{width:16px;height:16px;border-width:2px}
+.controls #soil-note{font-size:9px;line-height:1.4;margin:5px 0 0}
+.soil-details{margin-top:6px;border:1px solid #dce5d6;border-radius:8px;background:#f7f9f1;color:#506a54;font-size:9px}
+.soil-details>summary{cursor:pointer;padding:6px 9px;line-height:1.4}
+.soil-details>summary span{float:right;color:#748771}
+.soil-details .soil-properties{margin:0 8px 8px;padding:8px;background:#fffefa}
+.controls .range-field{margin:0;min-width:0}
+.controls .range-field>label{font-size:11px;margin-bottom:4px;gap:4px}
+.controls output{font-size:15px;white-space:nowrap}
+.controls .range-ends{font-size:8px;margin-top:1px}
+.controls #slope-length{font-size:8px;line-height:1.4;margin:4px 0 0}
+.controls .select-field{margin:0;min-width:0}
+.controls .select-field label{font-size:11px;margin-bottom:4px}
+.controls .select-field select{padding:7px 8px;font-size:11px}
+.field-help{color:#6f816c;font-size:9px;line-height:1.4;margin-top:4px}
+.field-help summary{cursor:pointer}
+.field-help .field-note{margin:6px 0 0}
+.field-help .practice-detail{margin-top:6px;padding:8px;font-size:9px}
+.controls .warning{grid-column:1/-1;margin:0;padding:8px;font-size:10px}
+.controls .rain-total{grid-column:1;margin:0;padding:7px 9px}
+.controls .fixed-conditions{grid-column:2;margin:0;align-self:center;font-size:9px}
+.controls .run-button{grid-column:1/-1;margin:0;height:38px}
+.controls .micro-note{grid-column:1/-1;margin:0;font-size:9px}
+@media(min-width:901px){.intro{padding:18px 0 14px}}
+@media(max-width:1250px){.workspace{grid-template-columns:minmax(330px,350px) minmax(0,1fr);gap:16px}}
+@media(max-width:900px){.workspace{display:flex;flex-direction:column}.controls,.main-column,.tutor-column{width:100%}.tutor-column{grid-column:auto}}
+@media(max-width:580px){.preparation{padding:0}.preparation summary{padding:11px 15px}.preparation-body{padding:0 15px 15px}.controls form{padding:0 15px;gap:10px 12px}.controls .select-field{grid-column:auto}.controls .soil-details>summary span{float:none;margin-left:7px}}
+@media(max-width:420px){.preparation summary{font-size:11px}.preparation summary small{font-size:9px}.controls .select-field{grid-column:1/-1}}

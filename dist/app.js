@@ -33,6 +33,7 @@
     $('soil-note').textContent = soil.description;
     $('soil-properties').innerHTML='<strong>这一预设同时改变</strong><span>入渗能力　'+soil.initialInfiltration+' → '+soil.finalInfiltration+' mm/h</span><span>抗蚀相关　雨滴 / 水流剥离系数 '+soil.splash+' / '+soil.flow+'；临界剪切 '+soil.criticalShear+'</span><span>沉降速率　'+soil.settling+' min⁻¹</span><small>都是教学假设，不能只归因于颗粒大小。</small>';
     const practice=M.PRACTICES[p.practice],info=M.PRACTICE_INFO[p.practice];
+    $('practice-summary').textContent=(p.practice==='none'?'无治理措施':info.group+' · '+practice.label)+' · 查看作用';
     $('practice-detail').innerHTML='<strong>'+info.group+(p.practice==='none'?'':' · '+practice.label)+'</strong><span>'+info.detail+'</span>'+
       (p.practice==='none'?'':'<small>教学倍率：入渗 ×'+practice.infiltration+'，出流 ×'+practice.routing+'，雨滴剥离 ×'+practice.splash+'，水流剥离 ×'+practice.flow+'，沉降 ×'+practice.settling+'。</small>');
     $('slope-length').textContent='水平投影20 m → 实际坡长约 '+fmt(20/Math.cos(p.slope*Math.PI/180),1)+' m；水流剥离坡长因子 ×'+fmt(Math.sqrt(1/Math.cos(p.slope*Math.PI/180)),2)+'。';
@@ -659,7 +660,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.6.3.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.6.4.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });
