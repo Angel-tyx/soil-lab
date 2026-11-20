@@ -44,6 +44,8 @@ test('invalid snapshot batch is rejected before any existing records change',()=
     r=>delete r.result.metadata.simulationDurationMinutes,r=>r.result.metadata.remainingSuspendedGm2+=1,
     r=>r.params.rain=61,r=>r.result.series[2].rainfall=null,
     r=>r.result.metadata.slopeLengthM+=1,
+    r=>r.result.series[2].effectiveCover=r.result.series[1].effectiveCover+1,
+    r=>r.result.metadata.finalEffectiveCoverPercent+=1,
     r=>r.result.metadata.practiceEffects.flow=0
   ]){const r=clone(a);mutate(r);assert.throws(()=>R.validate(r));}
 });

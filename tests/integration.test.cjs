@@ -15,7 +15,7 @@ test('all five learning tasks run with valid, reproducible conditions and honest
     for (const run of runs) {
       assert.deepEqual(run.params, model.normalize(run.params));
       assert.equal(run.metadata.calibrated, false);
-      assert.equal(run.metadata.areaM2, 100);
+      assert.ok(Math.abs(run.metadata.areaM2-100*Math.cos(run.params.slope*Math.PI/180))<1e-8);
       assert.equal(run.totals.time, run.params.duration + 15);
       assert.equal(run.series.at(-1).runoff, run.totals.runoff);
       assert.equal(run.series.at(-1).sediment, run.totals.sediment);
@@ -79,7 +79,7 @@ test('measure and disturbance comparisons report simulated numbers without treat
     assert.ok(!report.warnings.some(text=>text.includes('同时变化的条件')));
   }
   const slope=tutor.analyze(completed.get('slope'));
-  assert.ok(slope.warnings.some(text=>text.includes('实际坡长随坡度一起变化')));
+  assert.ok(slope.warnings.some(text=>text.includes('实际坡长固定20 m')));
 });
 
 test('analysis cites supplied numbers and calculates differences rather than inventing results', () => {

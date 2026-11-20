@@ -7,23 +7,23 @@
   const SOIL_NAMES = { sand: '砂土', loam: '壤土', clay: '黏土' };
   const DISTURBANCE_NAMES={none:'无额外扰动',light:'轻度扰动',heavy:'重度扰动'};
   const PRACTICE_NAMES={none:'无治理措施',buffer:'坡脚植被缓冲带',revegetation:'退耕还林还草',contour:'等高耕作',conservation:'保护性耕作',terrace:'梯田',fishpit:'鱼鳞坑'};
-  const LABELS = { soil: '土壤预设', slope: '坡度', rain: '雨强', duration: '降雨历时', cover: '植被覆盖率', disturbance:'人为扰动',practice:'治理措施' };
+  const LABELS = { soil: '土壤预设', slope: '坡度', rain: '雨强', duration: '降雨历时', cover: '初始植被覆盖率', disturbance:'人为扰动',practice:'治理措施' };
   const KEYS = Object.keys(BASE);
   const TASKS = [
     { id: 'cover', title: '植被覆盖对比',
       question: '相同降雨和坡面条件下，植被覆盖率改变后，径流与泥沙输出怎样变化？',
       description: '比较 0%、40%、80% 三种覆盖率，观察曲线和坡底输出。', variable: '植被覆盖率',
-      controls: ['壤土预设', '坡度 15°', '雨强 60 mm/h', '降雨历时 30 min', '坡面水平投影面积 20 m × 5 m'],
+      controls: ['壤土预设', '坡度 15°', '雨强 60 mm/h', '降雨历时 30 min', '坡面实际长度 20 m、宽 5 m'],
       levels: [0, 40, 80], runs: [0, 40, 80].map(cover => ({ ...BASE, cover })) },
     { id: 'slope', title: '坡度对比',
       question: '保持土壤、降雨和覆盖条件一致，坡度变化会怎样影响坡底径流与泥沙输出？',
       description: '比较 5°、15°、25° 三种坡度，区分输出速度与累计总量。', variable: '坡度',
-      controls: ['壤土预设', '雨强 60 mm/h', '降雨历时 30 min', '植被覆盖率 30%', '坡面水平投影面积 20 m × 5 m'],
+      controls: ['壤土预设', '雨强 60 mm/h', '降雨历时 30 min', '初始植被覆盖率 30%', '坡面实际长度 20 m、宽 5 m'],
       levels: [5, 15, 25], runs: [5, 15, 25].map(slope => ({ ...BASE, slope })) },
     { id: 'soil-rain', title: '土壤类型 × 降雨强度',
       question: '不同雨强下，三类土壤预设之间的径流和泥沙输出差异是否发生变化？',
       description: '三类土壤与三个雨强组成 9 组实验；先在相同雨强内比较土壤，再跨雨强观察。', variable: '土壤预设与雨强',
-      controls: ['坡度 15°', '降雨历时 30 min', '植被覆盖率 30%', '坡面水平投影面积 20 m × 5 m'],
+      controls: ['坡度 15°', '降雨历时 30 min', '初始植被覆盖率 30%', '坡面实际长度 20 m、宽 5 m'],
       levels: { soil: ['sand', 'loam', 'clay'], rain: [30, 60, 90] },
       runs: [30, 60, 90].flatMap(rain => ['sand', 'loam', 'clay'].map(soil => ({ ...BASE, soil, rain }))) },
     { id:'practice',title:'治理措施成效对照',
@@ -101,6 +101,7 @@
       const run = unique[0];
       output.summary = '已有 1 组不同条件的实验，尚不能作组间比较。';
       output.observations.push('坡底累计径流为 ' + format(run.totals.runoff) + ' mm，累计输出泥沙为 ' + format(run.totals.sediment) + ' g/m²。');
+      if(Number.isFinite(run.totals.effectiveCover))output.observations.push('初始覆盖率为 '+format(run.params.cover)+'%，计算结束时有效覆盖率为 '+format(run.totals.effectiveCover)+'%。');
       output.questions.push('如果只改变覆盖率，你预测哪条曲线会变化？运行对照组后再核对。');
     } else {
       output.observations.push('已比较 ' + unique.length + ' 组不同条件：坡底累计径流范围 ' + format(minimum('runoff')) + '—' + format(maximum('runoff')) + ' mm；输出泥沙范围 ' + format(minimum('sediment')) + '—' + format(maximum('sediment')) + ' g/m²。');
@@ -125,6 +126,7 @@
         output.summary = '记录中只有' + LABELS[variable] + '发生变化，可以在当前模型、固定条件与参数范围内进行对照。';
         output.observations.push('以' + LABELS[variable] + ' ' + setting(variable, first.params[variable]??BASE[variable]) + '为基准，与 ' + setting(variable, last.params[variable]??BASE[variable]) + '比较：' + change('累计径流', first.totals.runoff, last.totals.runoff, 'mm'));
         output.observations.push(change('累计输出泥沙', first.totals.sediment, last.totals.sediment, 'g/m²'));
+        if(variable==='cover'&&Number.isFinite(first.totals.effectiveCover)&&Number.isFinite(last.totals.effectiveCover))output.observations.push('两端条件的结束有效覆盖率分别为 '+format(first.totals.effectiveCover)+'% 和 '+format(last.totals.effectiveCover)+'%；它们不是整场固定值。');
         if (ordered.length > 2) output.questions.push('以上变化率比较了两端条件；中间水平是否也呈现相同趋势？请查看完整曲线和表格。');
         output.questions.push(variable === 'slope'
           ? '径流更快到达坡底，是否一定意味着累计径流更多？请同时比较流率曲线和累计量。'
@@ -139,7 +141,7 @@
       }
     }
     if (values.soil.length > 1) output.warnings.push('土壤预设同时改变入渗、剥离相关系数、临界剪切与沉降；比较结果不能全部归因于颗粒大小。');
-    if (values.slope.length > 1) output.warnings.push('水平投影长度固定20 m时，实际坡长随坡度一起变化；水流剥离同时受倾角和坡长因子影响，不能单独归因于倾角。');
+    if (values.slope.length > 1) output.warnings.push('实际坡长固定20 m；坡度变化时水平投影长度与面积同步改变。mm和g/m²可按单位投影面积比较，但总升数和总克数还会受面积变化影响。');
     if (values.practice.length > 1||values.disturbance.length > 1) output.warnings.push('治理与人为扰动的倍率是教学假设；这些模拟差异不是某地实测工程成效。');
     if (values.rain.length > 1 && values.duration.length === 1) {
       output.warnings.push('历时固定为 ' + format(values.duration[0]) + ' min，雨强变化时总雨量也变化（' + values.rain.slice().sort((a, b) => a - b).map(rain => format(rain * values.duration[0] / 60) + ' mm').join('、') + '）；不能把差异解释为“相同总雨量下的雨强效应”。');
@@ -147,6 +149,6 @@
     output.warnings.push('以上解释来自预设规则和本次计算数据，未调用大语言模型。数值采用未校准教学模型，不代表真实地区的预测结果。');
     return output;
   }
-  return { VERSION: '0.4.0-rules', MODE: 'rules', TASKS, plan, analyze };
+  return { VERSION: '0.5.0-rules', MODE: 'rules', TASKS, plan, analyze };
 }));
 

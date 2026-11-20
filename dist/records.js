@@ -7,7 +7,8 @@
   'use strict';
   const SCHEMA=3, MAX_RECORDS=60;
   const NOTE_KEYS=['question','prediction','observation','evidence','explanation','nextStep'];
-  const KEYS=['time','rainfall','infiltration','runoff','discharge','sediment','detachment','deposition','surfaceWater','suspended','rainIntensity','infiltrationRate'];
+  const BASE_KEYS=['time','rainfall','infiltration','runoff','discharge','sediment','detachment','deposition','surfaceWater','suspended','rainIntensity','infiltrationRate'];
+  const CURRENT_KEYS=[...BASE_KEYS,'effectiveCover','coverLoss'];
   const CUMULATIVE=['rainfall','infiltration','runoff','sediment','detachment','deposition'];
   const clone=x=>JSON.parse(JSON.stringify(x));
   const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -31,12 +32,16 @@
   function snapshot(raw,p,version){
     if(!object(raw)||!object(raw.metadata)||!object(raw.totals)||!object(raw.balance)||!Array.isArray(raw.series)||raw.series.length<2||raw.series.length>10000) fail('结果快照不完整或时间序列过长');
     if(!same(parameters(raw.params,version),p)||raw.metadata.version!==version) fail('快照条件或模型版本与记录不一致');
-    const meta=raw.metadata;
+    const meta=raw.metadata, keys=version===M.VERSION?CURRENT_KEYS:BASE_KEYS;
     for(const k of ['dtSeconds','sampleSeconds','areaM2','horizontalLengthM','widthM']) if(!finite(meta[k])||meta[k]<=0) fail('快照计算配置无效');
     if(version===M.VERSION){
-      if(!finite(meta.slopeLengthM)||Math.abs(meta.slopeLengthM-meta.horizontalLengthM/Math.cos(p.slope*Math.PI/180))>1e-6||
-        !finite(meta.slopeLengthFactor)||Math.abs(meta.slopeLengthFactor-Math.sqrt(meta.slopeLengthM/meta.horizontalLengthM))>1e-6||
-        !object(meta.disturbanceEffects)||!object(meta.practiceEffects))fail('坡长或措施参数快照不完整');
+      if(!finite(meta.slopeLengthM)||Math.abs(meta.slopeLengthM-20)>1e-6||
+        Math.abs(meta.horizontalLengthM-meta.slopeLengthM*Math.cos(p.slope*Math.PI/180))>1e-6||
+        !finite(meta.slopeLengthFactor)||Math.abs(meta.slopeLengthFactor-1)>1e-6||
+        meta.initialCoverPercent!==p.cover||!finite(meta.finalEffectiveCoverPercent)||
+        !object(meta.vegetationDynamics)||!finite(meta.vegetationDynamics.maxRelativeLoss)||
+        !finite(meta.vegetationDynamics.rainStressRate)||!finite(meta.vegetationDynamics.flowStressRate)||
+        !object(meta.disturbanceEffects)||!object(meta.practiceEffects))fail('坡面几何、动态覆盖或措施参数快照不完整');
       for(const [key,value] of Object.entries(M.DISTURBANCES[p.disturbance]))if(key!=='label'&&meta.disturbanceEffects[key]!==value)fail('人为扰动参数快照不一致');
       for(const [key,value] of Object.entries(M.PRACTICES[p.practice]))if(key!=='label'&&meta.practiceEffects[key]!==value)fail('治理措施参数快照不一致');
     }
@@ -45,14 +50,16 @@
     if(!finite(meta.recessionMinutes)||meta.recessionMinutes<0||meta.recessionMinutes>60||meta.rainfallDurationMinutes!==p.duration) fail('快照时间配置无效');
     let prev=null;
     for(const s of raw.series){
-      if(!object(s)||KEYS.some(k=>!finite(s[k])||s[k]<-1e-8||s[k]>1e9)) fail('时间序列含缺失、非有限或越界数值');
+      if(!object(s)||keys.some(k=>!finite(s[k])||s[k]<-1e-8||s[k]>1e9)) fail('时间序列含缺失、非有限或越界数值');
       if(prev&&(s.time<=prev.time||CUMULATIVE.some(k=>s[k]<prev[k]-1e-7))) fail('时间序列顺序或累计量不一致');
+      if(version===M.VERSION&&(s.effectiveCover>p.cover+1e-7||s.coverLoss>p.cover+1e-7||Math.abs(s.coverLoss-(p.cover-s.effectiveCover))>1e-7||prev&&s.effectiveCover>prev.effectiveCover+1e-7)) fail('动态植被覆盖序列不一致');
       if(Math.abs(s.rainfall-s.infiltration-s.runoff-s.surfaceWater)>1e-5||Math.abs(s.detachment-s.deposition-s.sediment-s.suspended)>1e-5) fail('快照水沙收支不一致');
       prev=s;
     }
     if(raw.series[0].time!==0||Math.abs(prev.time-p.duration-meta.recessionMinutes)>1e-6||Math.abs(prev.time-meta.simulationDurationMinutes)>1e-6) fail('快照时间范围不一致');
     if(Math.abs(prev.rainfall-p.rain*p.duration/60)>1e-6) fail('快照总雨量与实验条件不一致');
-    if(KEYS.some(k=>!finite(raw.totals[k])||Math.abs(raw.totals[k]-prev[k])>1e-7)) fail('汇总结果与时间序列不一致');
+    if(keys.some(k=>!finite(raw.totals[k])||Math.abs(raw.totals[k]-prev[k])>1e-7)) fail('汇总结果与时间序列不一致');
+    if(version===M.VERSION&&(Math.abs(raw.series[0].effectiveCover-p.cover)>1e-7||Math.abs(meta.finalEffectiveCoverPercent-prev.effectiveCover)>1e-7)) fail('动态植被覆盖起止状态不一致');
     for(const k of ['water','sediment','maxWaterError','maxSedimentError']) if(!finite(raw.balance[k])||Math.abs(raw.balance[k])>1e-5) fail('快照收支误差无效');
     const t=raw.totals;
     if(Math.abs(meta.remainingSurfaceWaterMm-t.surfaceWater)>1e-7||Math.abs(meta.remainingSuspendedGm2-t.suspended)>1e-7||meta.recessionTruncated!==(t.surfaceWater>1e-6||t.suspended>1e-6)) fail('快照剩余水沙标记不一致');
@@ -108,8 +115,8 @@
     if(existing.length+fresh.length>MAX_RECORDS) fail('合并后超过60条记录，请先备份并移除旧记录');
     return {records:[...fresh,...existing],fresh,duplicates,conflicts};
   }
-  function encode(records){return {schema:SCHEMA,appVersion:'0.6.4',exportedAt:new Date().toISOString(),notice:'仅考虑坡面水蚀的完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
+  function encode(records){return {schema:SCHEMA,appVersion:'0.7.0',exportedAt:new Date().toISOString(),notice:'仅考虑坡面水蚀的完整教学模拟快照；导入不重算。笔记为使用者填写。',records};}
   function delta(value,baseline){return {absolute:value-baseline,relative:Math.abs(baseline)<1e-12?null:(value-baseline)/baseline*100};}
-  function configuration(r){const m=r.result.metadata;return JSON.stringify([r.version,m.dtSeconds,m.sampleSeconds,m.recessionMinutes,m.areaM2,m.horizontalLengthM,m.widthM]);}
+  function configuration(r){const m=r.result.metadata;return JSON.stringify([r.version,m.dtSeconds,m.sampleSeconds,m.recessionMinutes,m.widthM,m.slopeLengthM??null]);}
   return Object.freeze({SCHEMA,MAX_RECORDS,NOTE_KEYS,notes,create,validate,decode,merge,encode,delta,configuration});
 });

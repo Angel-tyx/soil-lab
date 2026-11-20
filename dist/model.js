@@ -5,7 +5,7 @@
   else root.SoilModel = factory();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  var VERSION = '0.4.0-teaching';
+  var VERSION = '0.5.0-teaching';
   var SOILS = Object.freeze({
     sand: Object.freeze({ label: '砂土', initialInfiltration: 80, finalInfiltration: 35, decay: 3,
       splash: 0.24, flow: 0.22, criticalShear: 0.35, settling: 0.55,
@@ -46,7 +46,8 @@
   var LIMITS = Object.freeze({ slope: [0, 60], rain: [0, 120], duration: [5, 90], cover: [0, 100] });
   var UNITS = Object.freeze({ time: 'min', rainfall: 'mm', infiltration: 'mm', runoff: 'mm',
     discharge: 'mm/h', sediment: 'g/m²', detachment: 'g/m²', deposition: 'g/m²',
-    surfaceWater: 'mm', suspended: 'g/m²', rainIntensity: 'mm/h', infiltrationRate: 'mm/h' });
+    surfaceWater: 'mm', suspended: 'g/m²', rainIntensity: 'mm/h', infiltrationRate: 'mm/h',
+    effectiveCover: '%', coverLoss: '%' });
   function finiteNumber(value, key, low, high) {
     if (typeof value !== 'number' || !Number.isFinite(value) || value < low || value > high)
       throw new RangeError(key + ' 必须为 ' + low + ' 至 ' + high + ' 之间的有限数值');
@@ -78,16 +79,16 @@
     var dtSeconds = options.dtSeconds == null ? 2 : finiteNumber(options.dtSeconds, 'dtSeconds', 0.25, 10);
     var recessionMinutes = options.recessionMinutes == null ? 15 : finiteNumber(options.recessionMinutes, 'recessionMinutes', 0, 60);
     var sampleSeconds = options.sampleSeconds == null ? 10 : finiteNumber(options.sampleSeconds, 'sampleSeconds', 0.25, 60);
-    var soil = SOILS[p.soil], cover = p.cover / 100;
+    var soil = SOILS[p.soil];
     var disturbance = DISTURBANCES[p.disturbance], practice = PRACTICES[p.practice];
-    var infiltrationFactor = (1 + 0.3 * cover) * disturbance.infiltration * practice.infiltration;
     var slopeRadians = p.slope * Math.PI / 180;
-    // A fixed 20 m horizontal projection becomes a longer surface path as slope increases.
-    var slopeLengthM = 20 / Math.cos(slopeRadians);
-    var lengthFactor = Math.sqrt(slopeLengthM / 20);
-    // Conceptual linear surface-water reservoir; not a Manning solver.
-    var routingK = p.slope === 0 ? 0 : Math.sqrt(Math.tan(slopeRadians) / Math.tan(Math.PI / 12)) / (4 + 8 * cover) * practice.routing;
-    var settleK = soil.settling * (1 + 2 * cover) * practice.settling;
+    // The physical slope path is fixed; its horizontal projection and plan area shrink as slope increases.
+    var slopeLengthM = 20, horizontalLengthM = slopeLengthM * Math.cos(slopeRadians), widthM = 5;
+    var areaM2 = horizontalLengthM * widthM, lengthFactor = 1;
+    // Effective cover can decline during one event. This bounded stress response is a teaching assumption,
+    // not a vegetation-growth, uprooting or field-calibrated damage model.
+    var initialCover = p.cover, effectiveCover = initialCover, vegetationStress = 0;
+    var maxRelativeCoverLoss = 0.35, rainStressRate = 0.015, flowStressRate = 0.01;
     var rainSeconds = p.duration * 60, endSeconds = rainSeconds + recessionMinutes * 60;
     var timeSeconds = 0, nextSample = sampleSeconds, equivalentMinutes = 0;
     var rainfall = 0, infiltration = 0, runoff = 0, water = 0;
@@ -98,7 +99,8 @@
       return { time: timeSeconds / 60, rainfall: rainfall, infiltration: infiltration,
         runoff: runoff, discharge: discharge, sediment: sediment, detachment: detachment,
         deposition: deposition, surfaceWater: water, suspended: suspended,
-        rainIntensity: timeSeconds < rainSeconds ? p.rain : 0, infiltrationRate: infiltrationRate };
+        rainIntensity: timeSeconds < rainSeconds ? p.rain : 0, infiltrationRate: infiltrationRate,
+        effectiveCover: effectiveCover, coverLoss: initialCover - effectiveCover };
     }
     series.push(snapshot());
     while (timeSeconds < endSeconds - 1e-8) {
@@ -107,6 +109,11 @@
       var dt = stepSeconds / 60;
       var rainRate = timeSeconds < rainSeconds ? p.rain / 60 : 0;
       var rainDepth = rainRate * dt;
+      var cover = effectiveCover / 100;
+      var infiltrationFactor = (1 + 0.3 * cover) * disturbance.infiltration * practice.infiltration;
+      // Conceptual linear surface-water reservoir; not a Manning solver.
+      var routingK = p.slope === 0 ? 0 : Math.sqrt(Math.tan(slopeRadians) / Math.tan(Math.PI / 12)) / (4 + 8 * cover) * practice.routing;
+      var settleK = soil.settling * (1 + 2 * cover) * practice.settling;
       rainfall += rainDepth;
       water += rainDepth;
       var capacity = capacityVolume(soil, infiltrationFactor, equivalentMinutes, dt);
@@ -151,6 +158,10 @@
         sediment += exported;
         deposition += settled;
       }
+      var rainStress = Math.pow(Math.min(1, p.rain / 120), 1.2) * (rainRate > 0 ? 1 : 0);
+      var flowStress = Math.min(1, discharge / 120);
+      vegetationStress += (rainStressRate * rainStress + flowStressRate * flowStress) * dt;
+      effectiveCover = initialCover * (1 - maxRelativeCoverLoss * (1 - Math.exp(-vegetationStress)));
       timeSeconds += stepSeconds;
       maxWaterError = Math.max(maxWaterError, Math.abs(rainfall - infiltration - runoff - water));
       maxSedimentError = Math.max(maxSedimentError, Math.abs(detachment - deposition - sediment - suspended));
@@ -164,16 +175,18 @@
     totals.peakDischarge = peakDischarge;
     totals.runoffStart = firstRunoff;
     totals.runoffCoefficient = rainfall > 0 ? runoff / rainfall : 0;
-    totals.runoffLitres = runoff * 100;
-    totals.sedimentGrams = sediment * 100;
+    totals.runoffLitres = runoff * areaM2;
+    totals.sedimentGrams = sediment * areaM2;
     return { params: p, series: series, totals: totals,
       balance: { water: rainfall - infiltration - runoff - water,
         sediment: detachment - deposition - sediment - suspended,
         maxWaterError: maxWaterError, maxSedimentError: maxSedimentError },
       metadata: { version: VERSION, kind: 'uncalibrated-teaching-model', calibrated: false,
         parameterBasis: '全部数值均为教学演示假设，未依据特定地点观测数据校准。',
-        areaM2: 100, horizontalLengthM: 20, widthM: 5,
+        areaM2: areaM2, horizontalLengthM: horizontalLengthM, widthM: widthM,
         slopeLengthM: slopeLengthM, slopeLengthFactor: lengthFactor,
+        initialCoverPercent: initialCover, finalEffectiveCoverPercent: effectiveCover,
+        vegetationDynamics: {maxRelativeLoss:maxRelativeCoverLoss,rainStressRate:rainStressRate,flowStressRate:flowStressRate},
         disturbanceEffects: {infiltration:disturbance.infiltration,splash:disturbance.splash,flow:disturbance.flow},
         practiceEffects: {infiltration:practice.infiltration,routing:practice.routing,splash:practice.splash,flow:practice.flow,settling:practice.settling},
         dtSeconds: dtSeconds, sampleSeconds: sampleSeconds,
@@ -184,10 +197,10 @@
         equivalentWettingMinutes: equivalentMinutes, units: UNITS,
         limitations: [
           '单一均匀坡面集总模型，不求解空间流场、细沟发育、饱和产流或沟蚀。',
-          '坡面水平投影面积为100 m²；结果按该面积归一化。',
-          '坡长由20 m水平投影和坡度推算，只作为水流剥离的经验放大项；不求解坡面空间汇流。60°仅用于边界探索，不适合直接设计梯田等工程。',
+          '坡面实际长度固定为20 m、宽5 m；水平投影长度与面积随坡度变化，单位面积指标按对应水平投影面积归一化。',
+          '本版本不再用坡度改变实际坡长；仍不求解坡面空间汇流。60°仅用于边界探索，不适合直接设计梯田等工程。',
           '人为扰动和治理措施由教学假设倍率模拟；不同地点、施工质量与维护状况下效果可能不同，不能用于工程效果承诺。',
-          '覆盖被简化为提高入渗能力、减慢出流、降低剥离并加快沉降；并非普适经验规律。',
+          '初始覆盖率在单场降雨中可受雨强和坡面出流压力而有上限地衰减；不模拟植物生长、恢复、倒伏类型或根系破坏，衰减系数也未做现场校准。',
           '泥沙采用充分混合池和一阶沉降，未分粒级或施加输沙能力方程，也不模拟沉积物再次剥离。',
           '累计剥离量 = 坡内累计沉积量 + 坡底累计输出量 + 结束时水中存量。',
           '停止时仍有水和泥沙存量时，输出不代表完全退水后的总量。',

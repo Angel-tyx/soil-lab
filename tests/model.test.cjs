@@ -18,7 +18,10 @@ function checkConservation(result) {
       const previous = result.series[index - 1];
       assert.ok(row.time > previous.time);
       for (const key of cumulativeKeys) assert.ok(row[key] >= previous[key] - 1e-10, `${key} must not decrease`);
+      assert.ok(row.effectiveCover <= previous.effectiveCover + 1e-10, 'effective cover must not increase during an event');
     }
+    assert.ok(row.effectiveCover <= result.params.cover + 1e-10);
+    close(row.coverLoss, result.params.cover - row.effectiveCover);
   }
   close(result.balance.water, 0);
   close(result.balance.sediment, 0);
@@ -30,7 +33,7 @@ test('same conditions reproduce all data; browser and Node exports agree', () =>
   assert.deepEqual(first, model.simulate({}));
   assert.deepEqual(first.params, model.DEFAULTS);
   assert.equal(first.metadata.calibrated, false);
-  assert.equal(first.metadata.areaM2, 100);
+  close(first.metadata.areaM2, 100 * Math.cos(15 * Math.PI / 180));
   assert.equal(first.metadata.simulationDurationMinutes, 45);
   const browser = {};
   vm.runInNewContext(fs.readFileSync(require.resolve('../dist/model.js'), 'utf8'), browser);
@@ -45,6 +48,7 @@ test('zero rainfall creates neither water nor detached or exported sediment', ()
       assert.equal(result.totals[key], 0);
     }
     assert.equal(result.totals.runoffStart, null);
+    close(result.totals.effectiveCover, result.params.cover);
     checkConservation(result);
   }
 });
@@ -71,10 +75,12 @@ test('zero slope may detach soil while no gravity drainage reaches the outlet', 
   checkConservation(result);
 });
 
-test('full shielding produces no new detachment under the declared cover assumption', () => {
+test('initial full cover can decline under intense rain while remaining bounded', () => {
   const result = model.simulate({ soil: 'loam', rain: 120, duration: 90, cover: 100, slope: 35 });
-  assert.equal(result.totals.detachment, 0);
-  assert.equal(result.totals.sediment, 0);
+  assert.ok(result.totals.effectiveCover < 100);
+  assert.ok(result.totals.effectiveCover >= 65);
+  assert.ok(result.totals.detachment > 0);
+  assert.ok(result.totals.sediment > 0);
   assert.ok(result.totals.runoff > 0);
   checkConservation(result);
 });
@@ -132,11 +138,14 @@ test('invalid physical values and unsafe numerical options are rejected', () => 
     assert.throws(() => model.simulate({}, options), RangeError);
 });
 
-test('derived slope length is reported and raises flow detachment at steep angles', () => {
+test('slope length stays fixed while horizontal projection and area shrink with angle', () => {
   const flat=model.simulate({slope:0}),moderate=model.simulate({slope:15}),steep=model.simulate({slope:60});
   close(flat.metadata.slopeLengthM,20);
-  close(steep.metadata.slopeLengthM,40);
-  close(steep.metadata.slopeLengthFactor,Math.sqrt(2));
+  close(steep.metadata.slopeLengthM,20);
+  close(flat.metadata.horizontalLengthM,20);
+  close(steep.metadata.horizontalLengthM,10);
+  close(steep.metadata.areaM2,50);
+  close(steep.metadata.slopeLengthFactor,1);
   assert.ok(steep.totals.detachment>moderate.totals.detachment);
   checkConservation(steep);
 });
