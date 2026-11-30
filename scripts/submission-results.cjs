@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const M=require('../dist/model.js');
+const {version}=require('../package.json');
+const out=path.resolve(process.argv[2]||path.join(__dirname,'../results'));
+fs.mkdirSync(out,{recursive:true});
+const cases=[['初始覆盖0%',{cover:0}],['初始覆盖40%',{cover:40}],['初始覆盖80%',{cover:80}],['坡度5°',{slope:5}],['坡度15°',{slope:15}],['坡度25°',{slope:25}],['无额外扰动',{}],['轻度扰动',{disturbance:'light'}],['重度扰动',{disturbance:'heavy'}],['梯田',{practice:'terrace'}]];
+const data=cases.map(([name,p])=>({name,...M.simulate({...M.DEFAULTS,...p})}));
+const metadata={applicationVersion:version,modelVersion:M.VERSION,date:'2026-11-30',source:'model.js direct simulation, not field observations'};
+fs.writeFileSync(path.join(out,'典型情景完整结果.json'),JSON.stringify({...metadata,data},null,2));
+const columns=['情景','坡度_deg','初始覆盖_pct','结束覆盖_pct','面积_m2','降雨_mm','入渗_mm','径流_mm','泥沙_g_m2','径流_L','泥沙_g'];
+const rows=data.map(r=>[r.name,r.params.slope,r.params.cover,r.totals.effectiveCover,r.metadata.areaM2,r.totals.rainfall,r.totals.infiltration,r.totals.runoff,r.totals.sediment,r.totals.runoffLitres,r.totals.sedimentGrams]);
+fs.writeFileSync(path.join(out,'典型情景汇总.csv'),'\uFEFF'+[columns,...rows].map(r=>r.join(',')).join('\n'));
+console.log(JSON.stringify(data.map(r=>({name:r.name,runoff:r.totals.runoff,sediment:r.totals.sediment,cover:r.totals.effectiveCover})),null,2));

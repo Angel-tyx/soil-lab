@@ -15,6 +15,7 @@
   let pendingSave=false,ready=false;
   let sharedMode=false,undoIds=[],cursorTime=30,filters={query:'',group:null,batch:'',trash:false};
   let records = [], selected = new Set(), current = null, currentIndex = 0, playing = false;
+  let exampleSession = null;
   let page = 'lab', lastFrame = 0, playbackFloat = 0, toastTimer, detailRecord = null, serial = 0;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function toast(text) { $('toast').textContent = text; $('toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('visible'), 4000); }
@@ -65,6 +66,7 @@
   function result(record) { return record.result; }
   function storageStatus(text,bad){$('storage-status').textContent=text;$('storage-status').classList.toggle('warning',!!bad);}
   function persist(){
+    if(exampleSession)return Promise.resolve();
     clearTimeout(draftTimer);draftTimer=null;if(ready)pendingSave=true;
     if(sharedMode){storageStatus('分享副本的改动只保留在当前页面；请导出 HTML 或 JSON 保存。');return Promise.resolve();}
     const revision=++saveRevision;
@@ -84,6 +86,7 @@
     const embedded=$('shared-records');
     if(embedded){
       sharedMode=true;$('shared-banner').hidden=false;
+      $('example-shortcuts').hidden=true;
       try{
         records=R.decode(JSON.parse(embedded.textContent)).records.filter(r=>!r.deletedAt);
         selected=new Set(records.slice(0,9).map(r=>r.id));
@@ -136,7 +139,7 @@
     $('play-pause').disabled=false; $('explain-result').disabled=false;
     $('end-time').textContent = fmt(current.series.at(-1).time,0)+' min';
     $('scene-soil').textContent = sceneCaption(current.params);
-    $('pending-note').textContent='结果已加入记录；本地保存状态见页面底部。';
+    $('pending-note').textContent=exampleSession?'正在回放教学示例。':'结果已加入记录；本地保存状态见页面底部。';
     $('tutor-insight').innerHTML='<p>本场降雨持续 '+current.params.duration+' 分钟，随后继续计算 '+current.metadata.recessionMinutes+' 分钟退水。</p><p>观察曲线何时开始上升，再尝试解释变化。</p>'+
       (current.metadata.version!==M.VERSION?'<p>这是旧模型的原始快照，当前新增的坡长、扰动和治理措施没有参与这条记录的计算。</p>':'');
     renderScenarioImpact();
@@ -186,6 +189,73 @@
       toast('已完成 '+task.runs.length+' 组实验，勾选记录可继续比较。');
     } catch(e) {toast('运行失败：'+e.message);}
   }
+  function openExample(button) {
+    const task = T.TASKS.find(item => item.id === button.dataset.example);
+    const exampleRecords = task.runs.map(p => {
+      const label = task.id === 'practice' ? practiceName(p) : disturbanceName(p);
+      const record = R.create(p, label, {question:task.question});
+      record.group = '教学示例';
+      record.batchId = 'example-'+task.id;
+      record.batchLabel = task.title;
+      return record;
+    });
+    if(draftTimer)persist();
+    exampleSession = {
+      button, records, selected, filters, currentRecord, playbackFloat, cursorTime,
+      params:params(), baseline:$('compare-baseline').value,
+      measure:$('compare-measure').value, processMeasure:$('process-measure').value,
+      status:$('run-status').textContent, note:$('pending-note').textContent,
+      guidance:$('tutor-insight').innerHTML
+    };
+    records = exampleRecords.reverse();
+    selected = new Set(records.map(r => r.id));
+    resetFilters();
+    cursorTime = 30;
+    $('compare-measure').value = 'sediment';
+    $('process-measure').value = 'discharge';
+    document.body.classList.add('example-preview');
+    document.querySelector('.controls').inert = true;
+    $('example-shortcuts').hidden = true;
+    $('example-title').textContent = task.title + ' · ' + records.length + ' 组';
+    $('example-banner').hidden = false;
+    $('replay-record').textContent = '回放示例';
+    attachResult(records.at(-1), false);
+    renderRecords();
+    showPage('compare');
+    $('leave-example').focus({preventScroll:true});
+  }
+  function leaveExample() {
+    const previous = exampleSession;
+    exampleSession = null;
+    ({records, selected, filters, cursorTime} = previous);
+    detailRecord = null;
+    document.body.classList.remove('example-preview');
+    document.querySelector('.controls').inert = false;
+    $('example-shortcuts').hidden = false;
+    $('example-banner').hidden = true;
+    $('replay-record').textContent = '回放 / 编辑笔记';
+    $('record-search').value = filters.query;
+    $('record-view').value = filters.trash ? 'trash' : 'active';
+    $('compare-measure').value = previous.measure;
+    $('process-measure').value = previous.processMeasure;
+    if(previous.currentRecord){
+      attachResult(previous.currentRecord, false);
+      playbackFloat = previous.playbackFloat;
+      updatePlayback();
+    }else{
+      setParams(previous.params);
+      clearCurrent();
+      $('run-status').textContent = previous.status;
+    }
+    $('pending-note').textContent = previous.note;
+    $('tutor-insight').innerHTML = previous.guidance;
+    showPage('lab');
+    renderRecords();
+    if([...$('compare-baseline').options].some(option=>option.value===previous.baseline)){
+      $('compare-baseline').value = previous.baseline;
+    }
+    previous.button.focus({preventScroll:true});
+  }
   function showPage(name) {
     if(!['lab','compare','guide'].includes(name)) return;
     page=name; document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id==='page-'+name));
@@ -220,7 +290,12 @@
     $('filter-summary').textContent='显示 '+visible.length+' 条 · 使用中 '+active.length+' 条 · 回收站 '+(records.length-active.length)+' 条（共用60条容量）';
     $('records-body').innerHTML=visible.map(r=>{
       const p=r.params,t=result(r).totals,trash=!!r.deletedAt;
-      return '<tr class="'+(selected.has(r.id)?'selected':'')+'"><td>'+(trash?'—':'<input type="checkbox" data-select="'+esc(r.id)+'" '+(selected.has(r.id)?'checked':'')+' aria-label="选择'+esc(r.label)+'">')+'</td><td><strong>'+esc(r.label)+'</strong><small class="record-group">'+esc(r.group||'未分组')+'</small><small>'+esc(r.batchLabel||'旧记录 · 无批次')+'</small><small>'+esc(r.legacy?'旧参数恢复 · '+r.version:r.version)+'</small></td><td>'+M.SOILS[p.soil].label+'</td><td>'+p.slope+'</td><td>'+p.rain+'</td><td>'+p.duration+'</td><td>'+p.cover+'</td><td>'+disturbanceName(p)+'</td><td>'+practiceName(p)+'</td><td>'+fmt(t.runoff)+'</td><td>'+fmt(t.sediment)+'</td><td><button class="table-button" data-detail="'+esc(r.id)+'">详情</button>'+(trash?'<button class="table-button" data-restore="'+esc(r.id)+'">恢复</button><button class="table-button delete" data-purge="'+esc(r.id)+'">永久删除</button>':'<button class="table-button delete" data-delete="'+esc(r.id)+'">移入回收站</button>')+'</td></tr>';
+      const editActions = exampleSession ? '' : trash
+        ? '<button class="table-button" data-restore="'+esc(r.id)+'">恢复</button><button class="table-button delete" data-purge="'+esc(r.id)+'">永久删除</button>'
+        : '<button class="table-button delete" data-delete="'+esc(r.id)+'">移入回收站</button>';
+      const origin = exampleSession ? '教学示例' : r.group || '未分组';
+      const batch = exampleSession ? '模型对照' : r.batchLabel || '旧记录 · 无批次';
+      return '<tr class="'+(selected.has(r.id)?'selected':'')+'"><td>'+(trash?'—':'<input type="checkbox" data-select="'+esc(r.id)+'" '+(selected.has(r.id)?'checked':'')+' aria-label="选择'+esc(r.label)+'">')+'</td><td><strong>'+esc(r.label)+'</strong><small class="record-group">'+esc(origin)+'</small><small>'+esc(batch)+'</small><small>'+esc(r.legacy?'旧参数恢复 · '+r.version:r.version)+'</small></td><td>'+M.SOILS[p.soil].label+'</td><td>'+p.slope+'</td><td>'+p.rain+'</td><td>'+p.duration+'</td><td>'+p.cover+'</td><td>'+disturbanceName(p)+'</td><td>'+practiceName(p)+'</td><td>'+fmt(t.runoff)+'</td><td>'+fmt(t.sediment)+'</td><td><button class="table-button" data-detail="'+esc(r.id)+'">详情</button>'+editActions+'</td></tr>';
     }).join('');
     $('select-visible').disabled=!visible.length||filters.trash;
     $('bulk-trash').disabled=$('apply-group').disabled=!selectedRecords().length;
@@ -672,7 +747,7 @@
   $('download-share').addEventListener('click',()=>{
     try{
       const html=W.portable(portableTemplate(),selectedRecords(),$('include-notes').checked);
-      download('水土流失_分享实验_v0.7.0.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
+      download('水土流失_分享实验_v0.7.1.html',html,'text/html;charset=utf-8');if(sharedMode&&selectedRecords().length===activeRecords().length)pendingSave=false;$('share-dialog').close();
       toast('已生成带数据的分享文件，直接发送这个 HTML 即可。');
     }catch(err){toast(err.message);}
   });
@@ -700,6 +775,8 @@
     try{const r=addRecord(params());selected=new Set([r.id]);persist();attachResult(r,true);renderRecords();toast('计算完成；保存状态见页面底部。');}catch(err){toast(err.message);}
   });
   $('reset').addEventListener('click',()=>{setParams(M.DEFAULTS);clearCurrent();});
+  document.querySelectorAll('[data-example]').forEach(button=>button.addEventListener('click',()=>openExample(button)));
+  $('leave-example').addEventListener('click',leaveExample);
   document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.page)));
   document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>showPage(el.dataset.go)));
   document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showPage('lab');});
@@ -774,6 +851,7 @@
     try{
       if(file.size>40*1024*1024)throw new Error('文件超过40MB上限');
       const data=JSON.parse(await file.text()),decoded=R.decode(data);
+      if(exampleSession)throw new Error('返回自己的实验后再导入备份');
       if(!decoded.records.length)throw new Error('文件中没有记录');
       const merged=R.merge(records,decoded.records);
       records=merged.records;resetFilters();selected=new Set((merged.fresh.length?merged.fresh:decoded.records).filter(r=>!r.deletedAt).slice(0,9).map(r=>r.id));
